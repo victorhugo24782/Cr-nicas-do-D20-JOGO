@@ -1,1 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dado do Destino - RPG D20</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <header>
+      <h1>DADO DO DESTINO</h1>
+      <div class="stats-bar">
+        <span>OURO: <b id="ouro">100</b>G</span>
+        <span>BATALHA: <b id="nivel">1</b></span>
+      </div>
+    </header>
 
+    <main id="tela-batalha">
+      <div class="arena">
+        <div class="lutador">
+          <canvas id="canvas-heroi" width="16" height="16"></canvas>
+          <div class="nome" id="heroi-nome">Herói</div>
+          <div class="hp-bar"><div class="hp-fill" id="heroi-hp-fill"></div></div>
+          <div class="hp-text" id="heroi-hp-text">20/20</div>
+        </div>
+
+        <div class="d20-area">
+          <div id="dado-display" class="dado">20</div>
+          <div id="dado-info" class="dado-info">ROLE O D20!</div>
+        </div>
+
+        <div class="lutador">
+          <canvas id="canvas-inimigo" width="16" height="16"></canvas>
+          <div class="nome" id="inimigo-nome">Slime</div>
+          <div class="hp-bar"><div class="hp-fill inimigo" id="inimigo-hp-fill"></div></div>
+          <div class="hp-text" id="inimigo-hp-text">15/15</div>
+        </div>
+      </div>
+
+      <div id="log" class="log">Um inimigo apareceu! Escolha sua ação.</div>
+
+      <div class="controles" id="botoes-acao">
+        <button onclick="acaoJogador('ataque')">ATACAR (CD 8)</button>
+        <button onclick="acaoJogador('especial')" id="btn-especial">ESPECIAL (CD 12)</button>
+        <button onclick="acaoJogador('cura')">CURAR (CD 10)</button>
+        <button onclick="acaoJogador('fuga')">FUGIR (CD 13)</button>
+      </div>
+
+      <div class="menu-inferior">
+        <button class="btn-sec" onclick="abrirModal('modal-equipe')">EQUIPE (<span id="qtd-herois">1</span>)</button>
+        <button class="btn-sec" onclick="invocarHeroi()">INVOCAR (50G)</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal de Seleção de Personagem -->
+  <div id="modal-equipe" class="modal oculto">
+    <div class="modal-box">
+      <h2>SUA EQUIPE</h2>
+      <div id="lista-equipe" class="lista-equipe"></div>
+      <button onclick="fecharModal('modal-equipe')">VOLTAR</button>
+    </div>
+  </div>
+
+  <script src="personagens.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
