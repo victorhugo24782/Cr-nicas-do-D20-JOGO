@@ -5,66 +5,1125 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dado do Destino - RPG D20</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Press Start 2P', monospace;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #29366f 0%, #141625 65%, #0c0d16 100%);
+      color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 820px;
+      background: #1f2442;
+      border: 6px solid #e6e8f0;
+      box-shadow: 0 0 0 6px #0c0d16, 0 18px 40px rgba(0,0,0,0.75);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shake {
+      animation: shake 0.35s linear;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 3px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-5px, -2px); }
+      80% { transform: translate(5px, 4px); }
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 4px solid #3c467a;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .titulo h1 {
+      font-size: 16px;
+      margin: 0 0 4px 0;
+      color: #ffcd75;
+      text-shadow: 3px 3px #0c0d16;
+    }
+
+    .titulo span {
+      font-size: 8px;
+      color: #94b0c2;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      font-size: 9px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: #0f1224;
+      border: 3px solid #3c467a;
+      padding: 8px 10px;
+      color: #f4f4f4;
+    }
+
+    .stat-pill b { color: #ffcd75; }
+
+    /* Arena de Batalha */
+    .arena {
+      position: relative;
+      background: linear-gradient(180deg, #1b2859 0%, #3b5dc9 58%, #2a6f4e 58%, #1e4d38 100%);
+      border: 4px solid #0c0d16;
+      box-shadow: inset 0 0 0 3px #41a6f6;
+      padding: 22px 14px 18px;
+      display: grid;
+      grid-template-columns: 1fr 160px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .lutador {
+      text-align: center;
+      background: rgba(12, 13, 22, 0.52);
+      border: 3px solid rgba(255,255,255,0.2);
+      padding: 10px 8px;
+    }
+
+    .sprite-box {
+      position: relative;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 104px;
+      height: 104px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.45));
+      transition: transform 0.15s;
+    }
+
+    .hit-flash {
+      animation: flash 0.25s steps(2) 2;
+    }
+
+    @keyframes flash {
+      0%, 100% { filter: brightness(1) drop-shadow(0 6px 0 rgba(0,0,0,0.45)); }
+      50% { filter: brightness(4) drop-shadow(0 0 8px #fff); }
+    }
+
+    .nome {
+      font-size: 9px;
+      color: #ffcd75;
+      margin-bottom: 6px;
+      text-shadow: 2px 2px #0c0d16;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .raridade-tag {
+      display: inline-block;
+      font-size: 7px;
+      padding: 2px 5px;
+      margin-bottom: 6px;
+      border: 2px solid #0c0d16;
+    }
+
+    .rar-Comum { background: #94b0c2; color: #0c0d16; }
+    .rar-Raro { background: #41a6f6; color: #fff; }
+    .rar-Epico { background: #a24ee0; color: #fff; }
+    .rar-Lendario { background: #ffcd75; color: #0c0d16; }
+
+    .hp-bar {
+      width: 100%;
+      height: 14px;
+      background: #0c0d16;
+      border: 2px solid #f4f4f4;
+      margin-bottom: 5px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #25944d, #38b764);
+      width: 100%;
+      transition: width 0.3s steps(8);
+    }
+
+    .hp-fill.inimigo {
+      background: linear-gradient(90deg, #8e2438, #e03c55);
+    }
+
+    .hp-text {
+      font-size: 8px;
+      color: #e6e8f0;
+    }
+
+    /* Dado D20 Vermelho em SVG */
+    .d20-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .d20-wrapper {
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 600px;
+    }
+
+    .d20-svg {
+      width: 106px;
+      height: 106px;
+      filter: drop-shadow(0 8px 6px rgba(0,0,0,0.65));
+      transition: transform 0.25s ease;
+    }
+
+    .d20-svg.girando {
+      animation: girarDado 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes girarDado {
+      0%   { transform: rotate(0deg) scale(1); }
+      25%  { transform: rotate(210deg) scale(1.18); }
+      50%  { transform: rotate(460deg) scale(0.92); }
+      75%  { transform: rotate(640deg) scale(1.12); }
+      100% { transform: rotate(720deg) scale(1); }
+    }
+
+    .d20-svg.critico {
+      filter: drop-shadow(0 0 14px #ffcd75) drop-shadow(0 8px 6px rgba(0,0,0,0.6));
+    }
+
+    .d20-svg.falha {
+      filter: drop-shadow(0 0 14px #ff3355) drop-shadow(0 8px 6px rgba(0,0,0,0.6));
+    }
+
+    .dado-info {
+      font-size: 7px;
+      line-height: 1.5;
+      text-align: center;
+      background: rgba(12, 13, 22, 0.8);
+      border: 2px solid #ffcd75;
+      padding: 5px 7px;
+      min-height: 30px;
+      width: 100%;
+    }
+
+    /* Log */
+    .log {
+      background: #0f1224;
+      border: 4px solid #e6e8f0;
+      padding: 12px 14px;
+      font-size: 9px;
+      line-height: 1.7;
+      min-height: 58px;
+      margin-bottom: 14px;
+      color: #f4f4f4;
+    }
+
+    /* Botões */
+    .controles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      background: #f4f4f4;
+      color: #0c0d16;
+      border: 4px solid #0c0d16;
+      box-shadow: inset -4px -4px 0 #94b0c2;
+      padding: 13px 10px;
+      font-size: 9px;
+      cursor: pointer;
+      transition: transform 0.08s;
+      line-height: 1.4;
+    }
+
+    button:hover:not(:disabled) {
+      background: #ffcd75;
+      box-shadow: inset -4px -4px 0 #ef7d57;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-ataque { background: #e8ecf5; }
+    .btn-especial { background: #ffcd75; box-shadow: inset -4px -4px 0 #c98a22; }
+    .btn-cura { background: #63d489; box-shadow: inset -4px -4px 0 #268748; }
+    .btn-fuga { background: #b4c2d9; box-shadow: inset -4px -4px 0 #667896; }
+
+    .menu-inferior {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+    }
+
+    .btn-sec {
+      background: #3b5dc9;
+      color: #fff;
+      box-shadow: inset -4px -4px 0 #1e2d6e;
+    }
+
+    .btn-sec:hover:not(:disabled) {
+      background: #41a6f6;
+      color: #0c0d16;
+      box-shadow: inset -4px -4px 0 #2468a3;
+    }
+
+    .btn-invocar {
+      background: #a24ee0;
+      color: #fff;
+      box-shadow: inset -4px -4px 0 #5b2285;
+    }
+
+    .btn-som {
+      background: #2c355c;
+      color: #ffcd75;
+      box-shadow: inset -4px -4px 0 #151a30;
+      padding: 10px 14px;
+    }
+
+    /* Modal de Equipe */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 22, 0.88);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal.oculto { display: none; }
+
+    .modal-box {
+      background: #1f2442;
+      border: 6px solid #e6e8f0;
+      padding: 20px;
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+      box-shadow: 0 0 0 6px #0c0d16;
+    }
+
+    .modal-box h2 {
+      font-size: 13px;
+      color: #ffcd75;
+      margin: 0 0 14px 0;
+    }
+
+    .lista-equipe {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 290px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+    }
+
+    .card-heroi {
+      background: #0f1224;
+      border: 3px solid #3c467a;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 8px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .card-heroi.ativo {
+      border-color: #ffcd75;
+      background: #1a2142;
+    }
+
+    .card-heroi canvas {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .card-info {
+      flex: 1;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .arena {
+        grid-template-columns: 1fr 1fr;
+      }
+      .d20-area {
+        grid-column: 1 / -1;
+        order: -1;
+        flex-direction: row;
+        justify-content: center;
+      }
+      .dado-info { width: auto; max-width: 180px; }
+      .menu-inferior { grid-template-columns: 1fr 1fr; }
+      .btn-som { grid-column: 1 / -1; }
+    }
+  </style>
 </head>
 <body>
-  <div class="game-container">
+  <div class="game-container" id="game-box">
     <header>
-      <h1>DADO DO DESTINO</h1>
+      <div class="titulo">
+        <h1>DADO DO DESTINO</h1>
+        <span>RPG DE TURNOS &amp; COLETA D20</span>
+      </div>
       <div class="stats-bar">
-        <span>OURO: <b id="ouro">100</b>G</span>
-        <span>BATALHA: <b id="nivel">1</b></span>
+        <div class="stat-pill">OURO: <b id="ouro">100</b>G</div>
+        <div class="stat-pill">ANDAR: <b id="nivel">1</b></div>
       </div>
     </header>
 
-    <main id="tela-batalha">
+    <main>
       <div class="arena">
+        <!-- Herói -->
         <div class="lutador">
-          <canvas id="canvas-heroi" width="16" height="16"></canvas>
-          <div class="nome" id="heroi-nome">Herói</div>
+          <div class="raridade-tag rar-Comum" id="heroi-raridade">COMUM</div>
+          <div class="sprite-box">
+            <canvas id="canvas-heroi" width="24" height="24"></canvas>
+          </div>
+          <div class="nome" id="heroi-nome">Cavaleiro</div>
           <div class="hp-bar"><div class="hp-fill" id="heroi-hp-fill"></div></div>
-          <div class="hp-text" id="heroi-hp-text">20/20</div>
+          <div class="hp-text" id="heroi-hp-text">28/28</div>
         </div>
 
+        <!-- Dado D20 Vermelho Facetado (SVG) -->
         <div class="d20-area">
-          <div id="dado-display" class="dado">20</div>
+          <div class="d20-wrapper">
+            <svg id="dado-svg" class="d20-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="faceTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff3b30"/>
+                  <stop offset="100%" stop-color="#c40808"/>
+                </linearGradient>
+                <linearGradient id="faceLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#d91414"/>
+                  <stop offset="100%" stop-color="#8a0404"/>
+                </linearGradient>
+                <linearGradient id="faceRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#b80909"/>
+                  <stop offset="100%" stop-color="#6b0000"/>
+                </linearGradient>
+                <linearGradient id="faceCenter" x1="20%" y1="0%" x2="80%" y2="100%">
+                  <stop offset="0%" stop-color="#ef1d1d"/>
+                  <stop offset="100%" stop-color="#a80505"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Contorno externo do icosaedro -->
+              <polygon points="100,8 182,54 182,146 100,192 18,146 18,54"
+                fill="#7a0000" stroke="#470000" stroke-width="4" stroke-linejoin="round"/>
+
+              <!-- Faces superiores e laterais -->
+              <polygon points="100,8 182,54 100,52" fill="url(#faceTop)" stroke="#ff6b63" stroke-width="1.5" opacity="0.95"/>
+              <polygon points="100,8 18,54 100,52" fill="url(#faceTop)" stroke="#ff827a" stroke-width="1.5" opacity="0.9"/>
+              <polygon points="18,54 100,52 54,132" fill="url(#faceLeft)" stroke="#ff4d42" stroke-width="1.2"/>
+              <polygon points="182,54 100,52 146,132" fill="url(#faceRight)" stroke="#d92121" stroke-width="1.2"/>
+
+              <!-- Faces inferiores -->
+              <polygon points="18,54 18,146 54,132" fill="#8f0606" stroke="#c91818" stroke-width="1"/>
+              <polygon points="182,54 182,146 146,132" fill="#5e0000" stroke="#a60f0f" stroke-width="1"/>
+              <polygon points="18,146 54,132 100,192" fill="#700303" stroke="#a80c0c" stroke-width="1"/>
+              <polygon points="182,146 146,132 100,192" fill="#4f0000" stroke="#8c0606" stroke-width="1"/>
+              <polygon points="54,132 146,132 100,192" fill="#9c0808" stroke="#d92525" stroke-width="1.2"/>
+
+              <!-- Face frontal principal (triângulo) -->
+              <polygon points="100,52 146,132 54,132"
+                fill="url(#faceCenter)" stroke="#ff6961" stroke-width="2" stroke-linejoin="round"/>
+
+              <!-- Brilho nas arestas -->
+              <polyline points="18,54 100,8 182,54" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+
+              <!-- Números secundários decorativos -->
+              <text x="72" y="39" fill="rgba(255,255,255,0.8)" font-size="11" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" transform="rotate(-18 72 39)">18</text>
+              <text x="128" y="39" fill="rgba(255,255,255,0.75)" font-size="11" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" transform="rotate(18 128 39)">19</text>
+              <text x="53" y="96" fill="rgba(255,255,255,0.7)" font-size="11" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" transform="rotate(-55 53 96)">16</text>
+              <text x="147" y="96" fill="rgba(255,255,255,0.68)" font-size="11" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" transform="rotate(55 147 96)">11</text>
+              <text x="100" y="162" fill="rgba(255,255,255,0.72)" font-size="11" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle">13</text>
+
+              <!-- Número principal rolado -->
+              <text id="dado-numero" x="100" y="114" fill="#ffffff" font-size="38" font-family="Arial, sans-serif" font-weight="900" text-anchor="middle" style="text-shadow: 0 2px 2px #400;">20</text>
+            </svg>
+          </div>
           <div id="dado-info" class="dado-info">ROLE O D20!</div>
         </div>
 
+        <!-- Inimigo -->
         <div class="lutador">
-          <canvas id="canvas-inimigo" width="16" height="16"></canvas>
-          <div class="nome" id="inimigo-nome">Slime</div>
+          <div class="raridade-tag rar-Comum" id="inimigo-tag">INIMIGO</div>
+          <div class="sprite-box">
+            <canvas id="canvas-inimigo" width="24" height="24"></canvas>
+          </div>
+          <div class="nome" id="inimigo-nome">Slime Verde</div>
           <div class="hp-bar"><div class="hp-fill inimigo" id="inimigo-hp-fill"></div></div>
-          <div class="hp-text" id="inimigo-hp-text">15/15</div>
+          <div class="hp-text" id="inimigo-hp-text">18/18</div>
         </div>
       </div>
 
-      <div id="log" class="log">Um inimigo apareceu! Escolha sua ação.</div>
+      <div id="log" class="log">Um monstro surgiu na masmorra! Escolha sua ação.</div>
 
       <div class="controles" id="botoes-acao">
-        <button onclick="acaoJogador('ataque')">ATACAR (CD 8)</button>
-        <button onclick="acaoJogador('especial')" id="btn-especial">ESPECIAL (CD 12)</button>
-        <button onclick="acaoJogador('cura')">CURAR (CD 10)</button>
-        <button onclick="acaoJogador('fuga')">FUGIR (CD 13)</button>
+        <button class="btn-ataque" onclick="acaoJogador('ataque')">ATACAR<br><small>CD 8</small></button>
+        <button class="btn-especial" onclick="acaoJogador('especial')" id="btn-especial">GOLPE FORTE<br><small>CD 11</small></button>
+        <button class="btn-cura" onclick="acaoJogador('cura')">CURAR<br><small>CD 10</small></button>
+        <button class="btn-fuga" onclick="acaoJogador('fuga')">FUGIR<br><small>CD 13</small></button>
       </div>
 
       <div class="menu-inferior">
-        <button class="btn-sec" onclick="abrirModal('modal-equipe')">EQUIPE (<span id="qtd-herois">1</span>)</button>
-        <button class="btn-sec" onclick="invocarHeroi()">INVOCAR (50G)</button>
+        <button class="btn-sec" onclick="abrirEquipe()">EQUIPE (<span id="qtd-herois">1</span>)</button>
+        <button class="btn-invocar" onclick="invocarHeroi()">INVOCAR HERÓI (50G)</button>
+        <button class="btn-som" id="btn-som" onclick="toggleSom()">SOM: ON</button>
       </div>
     </main>
   </div>
 
-  <!-- Modal de Seleção de Personagem -->
+  <!-- Modal da Equipe -->
   <div id="modal-equipe" class="modal oculto">
     <div class="modal-box">
-      <h2>SUA EQUIPE</h2>
+      <h2>SUA EQUIPE DE HERÓIS</h2>
       <div id="lista-equipe" class="lista-equipe"></div>
-      <button onclick="fecharModal('modal-equipe')">VOLTAR</button>
+      <button onclick="fecharEquipe()">VOLTAR À BATALHA</button>
     </div>
   </div>
 
-  <script src="personagens.js"></script>
-  <script src="game.js"></script>
+  <script>
+    // ====== ÁUDIO 8-BIT (WEB AUDIO API) ======
+    let somAtivo = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function tocarSom(tipo) {
+      if (!somAtivo) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const agora = audioCtx.currentTime;
+
+      if (tipo === "dado") {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(220, agora);
+        osc.frequency.exponentialRampToValueAtTime(520, agora + 0.12);
+        gain.gain.setValueAtTime(0.08, agora);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.14);
+        osc.start(agora);
+        osc.stop(agora + 0.14);
+      } else if (tipo === "acerto") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(180, agora);
+        osc.frequency.exponentialRampToValueAtTime(60, agora + 0.18);
+        gain.gain.setValueAtTime(0.16, agora);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.2);
+        osc.start(agora);
+        osc.stop(agora + 0.2);
+      } else if (tipo === "critico") {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(440, agora);
+        osc.frequency.setValueAtTime(660, agora + 0.08);
+        osc.frequency.setValueAtTime(880, agora + 0.16);
+        gain.gain.setValueAtTime(0.12, agora);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.35);
+        osc.start(agora);
+        osc.stop(agora + 0.35);
+      } else if (tipo === "cura") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(360, agora);
+        osc.frequency.exponentialRampToValueAtTime(760, agora + 0.28);
+        gain.gain.setValueAtTime(0.14, agora);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.3);
+        osc.start(agora);
+        osc.stop(agora + 0.3);
+      } else if (tipo === "falha") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(180, agora);
+        osc.frequency.linearRampToValueAtTime(90, agora + 0.25);
+        gain.gain.setValueAtTime(0.1, agora);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.26);
+        osc.start(agora);
+        osc.stop(agora + 0.26);
+      }
+    }
+
+    function toggleSom() {
+      somAtivo = !somAtivo;
+      document.getElementById("btn-som").textContent = somAtivo ? "SOM: ON" : "SOM: OFF";
+    }
+
+    // ====== PALETA E SPRITES 24x24 (PIXEL ART DETALHADA) ======
+    const PALETA = {
+      ".": null,
+      "K": "#0f101a", // Contorno escuro
+      "W": "#f4f6fb", // Branco
+      "M": "#94b0c2", // Prata / Metal
+      "D": "#566c86", // Metal escuro
+      "S": "#ffcf96", // Pele
+      "Y": "#ffcd75", // Ouro
+      "O": "#ef7d57", // Laranja
+      "R": "#d92638", // Vermelho
+      "r": "#8a1222", // Vermelho escuro
+      "B": "#3b5dc9", // Azul
+      "C": "#41a6f6", // Ciano / Luz
+      "G": "#38b764", // Verde
+      "g": "#1e6e43", // Verde escuro
+      "P": "#7b2cbf", // Roxo
+      "p": "#421669", // Roxo escuro
+      "N": "#6e472b"  // Marrom
+    };
+
+    const SPRITES = {
+      cavaleiro: [
+        "........................",
+        ".........RRRRRR.........",
+        "........RRRRRRRR........",
+        "........MMMMMMMM........",
+        ".......MMMWWWWMMM.......",
+        ".......MMDDDDDDMM.......",
+        ".......MKSSSSSSKM.......",
+        ".......MKKSKKSKKM.......",
+        ".......MKSSSSSSKM.......",
+        "........MMMMMMMM........",
+        ".....MMMDBBBBBBDMMM...W.",
+        "....MMMDDBYYYYBDDMMM..W.",
+        "...MMMD.BBBBBBBB.DMMM.W.",
+        "...MMMD.BBRRRRBB.DMMMYM.",
+        "...MMMD.BBBBBBBB.DMM.M..",
+        "....SS..YYYYYYYY..SS.M..",
+        "........DDBBBBDD........",
+        "........DDD..DDD........",
+        "........MMM..MMM........",
+        "........DDD..DDD........",
+        ".......KKKK..KKKK.......",
+        ".......MMMM..MMMM.......",
+        "......KKKKK..KKKKK......",
+        "........................"
+      ],
+      mago: [
+        "...........CC...........",
+        "..........CCCC..........",
+        ".........CCBBCC.........",
+        "........CBBBBBBC........",
+        ".......CBBBBBBBBC.......",
+        ".....CCBBBBYYBBBBCC.....",
+        "....CCCBBBBBBBBBBCCC....",
+        ".......KKSSSSSSKK.......",
+        ".......KKSKSSKSKK...Y...",
+        ".......KKWWWWWWKK..YCY..",
+        ".......WWWWWWWWWW...Y...",
+        "......PPPPPYYPPPPP..N...",
+        ".....PPPPPYBBYPPPPP.N...",
+        "....PPPPPPPPPPPPPPP.N...",
+        "....SS.PPPPPPPPPP.S.N...",
+        ".......PPBBBBBBPP...N...",
+        ".......PPPPPPPPPP...N...",
+        "......PPPPPPPPPPPP..N...",
+        "......PPPPRRRRPPPP..N...",
+        "......PPPPPPPPPPPP..N...",
+        ".......PPP....PPP...N...",
+        ".......KKK....KKK...N...",
+        "......KKKK....KKKK..K...",
+        "........................"
+      ],
+      ladino: [
+        "........................",
+        "........gggggggg........",
+        ".......gGGGGGGGGg.......",
+        "......gGGGGGGGGGGg......",
+        "......gKKKKKKKKKKg......",
+        "......gKSKSSSSKSKg......",
+        "......gKKKKKKKKKKg......",
+        ".......gRRRRRRRRg.......",
+        "......gGGGGGGGGGGg......",
+        ".....gGGgYYYYYYgGGg.....",
+        "..M..gGGgGGGGGGgGGg..M..",
+        "..MM.SS.gGGGGGGg.SS.MM..",
+        "...M....gGGGGGGg....M...",
+        "........KKKKKKKK........",
+        "........NNNYYNNN........",
+        ".......gGGG..GGGg.......",
+        ".......gGGG..GGGg.......",
+        ".......gggg..gggg.......",
+        ".......KNNN..NNNK.......",
+        ".......NNNN..NNNN.......",
+        "......KKKKK..KKKKK......",
+        "......NNNNN..NNNNN......",
+        "........................",
+        "........................"
+      ],
+      paladino: [
+        "..........YYYY..........",
+        ".........YWWWWY.........",
+        "........WYYYYYYW........",
+        ".......WWMMMMMMWW.......",
+        ".......MKSSSSSSKM.......",
+        ".......MKSKSSKSKM.......",
+        ".......MKSSSSSSKM.......",
+        "........WWWWWWWW........",
+        ".....YYWWYYYYYYWWYY...C.",
+        "....YYWWYYCCCCYYWWYY.CCC",
+        "...WWYY.WWWWWWWW.YYWW.C.",
+        "...WWYY.WWYYYYWW.YYWW.Y.",
+        "...WWYY.WWWWWWWW.YYWW.Y.",
+        "....SS..YYYYYYYY..SS..Y.",
+        "........WWCCCCWW........",
+        "........WWW..WWW........",
+        "........YYY..YYY........",
+        "........WWW..WWW........",
+        ".......KKKK..KKKK.......",
+        ".......YYYY..YYYY.......",
+        "......KKKKK..KKKKK......",
+        "........................",
+        "........................",
+        "........................"
+      ],
+      slime: [
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        ".........gggggg.........",
+        ".......ggGGGGGGgg.......",
+        "......gGGWWGGGGGGg......",
+        ".....gGGWWGGGGGGGGg.....",
+        "....gGGGWGGGGGGGGGGg....",
+        "....gGGGGGGGGGGGGGGg....",
+        "...gGGGKKGGGGGGKKGGGg...",
+        "...gGGGKKGGGGGGKKGGGg...",
+        "...gGGGGGGGGGGGGGGGGg...",
+        "...gGGGGGGKKKKGGGGGGg...",
+        "...gGGGGGGGGGGGGGGGGg...",
+        "....gGGGGggggggGGGGg....",
+        "....ggGGGggggggGGGgg....",
+        ".....gggGGGGGGGGggg.....",
+        ".......gggggggggg.......",
+        "........................",
+        "........................",
+        "........................"
+      ],
+      goblin: [
+        "........................",
+        "...gg....gggggg....gg...",
+        "..gGGgg.gGGGGGGg.ggGGg..",
+        "..gGGGGGGGGGGGGGGGGGGg..",
+        "...gGGGGKGGGGGGKGGGGg...",
+        "...gGGGRRGGGGGGRRGGg....",
+        "....gGGGGGGggGGGGGGg....",
+        ".....gGGWWGGGGWWGGg.....",
+        "......gGGGGGGGGGGg......",
+        ".......NNRRRRRRNN.......",
+        ".....NNNNYYYYYYNNNN.....",
+        "....gGG.NNNNNNNN.GGg..M.",
+        "...gGGg.NNNNNNNN.gGGg.M.",
+        "...gGG..NNNNNNNN..GGg.M.",
+        "........gGGGGGGg.....N..",
+        "........gGG..GGg........",
+        "........gGG..GGg........",
+        "........NNN..NNN........",
+        ".......gGGG..GGGg.......",
+        ".......KKKK..KKKK.......",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ],
+      dragao: [
+        "........................",
+        "..rr...............rr...",
+        ".rRrr...YYYYYY....rrRr..",
+        ".rRRr..rRRRRRRr...rRRr..",
+        ".rRRRrrRRKRRKRRrrrRRRr..",
+        ".rRRRRRRRYRRYRRRRRRRRr..",
+        "..rRRRRRRRRRRRRRRRRRr...",
+        "...rrRRRRWWWWWWWRRRr....",
+        ".....rRRRRRRRRRRRRr.....",
+        "....rRRROOOOOOOORRRr....",
+        "...rRRROOYYYYYYOORRRr...",
+        "..rRRRRROOOOOOOORRRRRr..",
+        "..rRrr..RRRRRRRR..rrRr..",
+        "........rRRYYRRr........",
+        "........rRR..RRr........",
+        ".......rRRR..RRRr.......",
+        ".......rRRR..RRRr.......",
+        ".......YYYY..YYYY.......",
+        "......KKKKK..KKKKK......",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ]
+    };
+
+    const POOL_HEROIS = [
+      { id: "cavaleiro", nome: "Cavaleiro Real", raridade: "Comum", hpMax: 30, atk: 6, bonus: 2, especial: "Golpe Forte", cdEsp: 11, dmgEsp: 13, sprite: "cavaleiro" },
+      { id: "ladino", nome: "Ladino Sombrio", raridade: "Raro", hpMax: 24, atk: 8, bonus: 3, especial: "Ataque Furtivo", cdEsp: 10, dmgEsp: 15, sprite: "ladino" },
+      { id: "mago", nome: "Mago Arcano", raridade: "Epico", hpMax: 22, atk: 5, bonus: 4, especial: "Meteoro Arcano", cdEsp: 12, dmgEsp: 19, sprite: "mago" },
+      { id: "paladino", nome: "Paladino Solar", raridade: "Lendario", hpMax: 36, atk: 9, bonus: 5, especial: "Julgamento", cdEsp: 11, dmgEsp: 22, sprite: "paladino" }
+    ];
+
+    const POOL_INIMIGOS = [
+      { nome: "Slime Verde", hpMax: 18, atk: 4, ouro: 25, sprite: "slime", boss: false },
+      { nome: "Goblin Saqueador", hpMax: 26, atk: 6, ouro: 40, sprite: "goblin", boss: false },
+      { nome: "Dragão Vermelho", hpMax: 44, atk: 8, ouro: 75, sprite: "dragao", boss: true }
+    ];
+
+    let estado = {
+      ouro: 100,
+      nivel: 1,
+      equipe: [{ ...POOL_HEROIS[0], hp: POOL_HEROIS[0].hpMax }],
+      indiceAtivo: 0,
+      inimigo: null,
+      turnoJogador: true
+    };
+
+    function desenharSprite(canvasId, nomeSprite) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const matriz = SPRITES[nomeSprite];
+      for (let y = 0; y < matriz.length; y++) {
+        for (let x = 0; x < matriz[y].length; x++) {
+          const cor = PALETA[matriz[y][x]];
+          if (cor) {
+            ctx.fillStyle = cor;
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+    }
+
+    function heroiAtivo() {
+      return estado.equipe[estado.indiceAtivo];
+    }
+
+    function gerarInimigo() {
+      const ehBoss = estado.nivel % 3 === 0;
+      const base = ehBoss
+        ? POOL_INIMIGOS[2]
+        : POOL_INIMIGOS[Math.floor(Math.random() * 2)];
+      const escala = 1 + (estado.nivel - 1) * 0.18;
+      estado.inimigo = {
+        nome: `${base.nome} Nv.${estado.nivel}`,
+        hpMax: Math.round(base.hpMax * escala),
+        hp: Math.round(base.hpMax * escala),
+        atk: Math.round(base.atk * escala),
+        ouro: Math.round(base.ouro * escala),
+        sprite: base.sprite,
+        boss: ehBoss
+      };
+      estado.turnoJogador = true;
+    }
+
+    function log(txt) {
+      document.getElementById("log").textContent = txt;
+    }
+
+    function travarBotoes(travar) {
+      document.querySelectorAll("#botoes-acao button").forEach(b => b.disabled = travar);
+    }
+
+    function efeitoImpacto(canvasId, tremerTela) {
+      const cv = document.getElementById(canvasId);
+      cv.classList.remove("hit-flash");
+      void cv.offsetWidth;
+      cv.classList.add("hit-flash");
+      if (tremerTela) {
+        const box = document.getElementById("game-box");
+        box.classList.remove("shake");
+        void box.offsetWidth;
+        box.classList.add("shake");
+      }
+    }
+
+    function animarDadoD20(valorFinal, total, cd, statusTexto, callback) {
+      const svg = document.getElementById("dado-svg");
+      const numEl = document.getElementById("dado-numero");
+      const infoEl = document.getElementById("dado-info");
+
+      svg.classList.remove("girando", "critico", "falha");
+      void svg.offsetWidth;
+      svg.classList.add("girando");
+      tocarSom("dado");
+
+      let passos = 0;
+      const timer = setInterval(() => {
+        numEl.textContent = Math.floor(Math.random() * 20) + 1;
+        passos++;
+        if (passos >= 9) {
+          clearInterval(timer);
+          numEl.textContent = valorFinal;
+          if (valorFinal === 20) svg.classList.add("critico");
+          if (valorFinal === 1) svg.classList.add("falha");
+          infoEl.textContent = `D20: ${valorFinal} | TOTAL: ${total} (CD ${cd}) - ${statusTexto}`;
+          callback();
+        }
+      }, 65);
+    }
+
+    function acaoJogador(tipo) {
+      if (!estado.turnoJogador) return;
+      const heroi = heroiAtivo();
+      const dado = Math.floor(Math.random() * 20) + 1;
+      const total = dado + heroi.bonus;
+      estado.turnoJogador = false;
+      travarBotoes(true);
+
+      let cd = 8;
+      let status = "";
+      let mensagem = "";
+      let executou = () => {};
+
+      if (tipo === "ataque") {
+        cd = 8;
+        if (dado === 1) {
+          status = "FALHA CRÍT.";
+          mensagem = `${heroi.nome} tirou 1 no D20 e perdeu o equilíbrio!`;
+          executou = () => tocarSom("falha");
+        } else if (dado === 20 || total >= cd) {
+          const dmg = dado === 20 ? heroi.atk * 2 : heroi.atk;
+          status = dado === 20 ? "CRÍTICO!" : "ACERTOU!";
+          mensagem = `${heroi.nome} atacou e causou ${dmg} de dano!`;
+          executou = () => {
+            estado.inimigo.hp = Math.max(0, estado.inimigo.hp - dmg);
+            efeitoImpacto("canvas-inimigo", dado === 20);
+            tocarSom(dado === 20 ? "critico" : "acerto");
+          };
+        } else {
+          status = "ERROU!";
+          mensagem = `${heroi.nome} tirou ${total}, mas precisava de CD ${cd}.`;
+          executou = () => tocarSom("falha");
+        }
+      } else if (tipo === "especial") {
+        cd = heroi.cdEsp;
+        if (dado === 1) {
+          status = "FALHA CRÍT.";
+          mensagem = `A magia ${heroi.especial} saiu pela culatra!`;
+          executou = () => tocarSom("falha");
+        } else if (dado === 20 || total >= cd) {
+          const dmg = dado === 20 ? heroi.dmgEsp * 2 : heroi.dmgEsp;
+          status = dado === 20 ? "CRÍTICO!" : "SUCESSO!";
+          mensagem = `${heroi.nome} usou ${heroi.especial} e causou ${dmg} de dano!`;
+          executou = () => {
+            estado.inimigo.hp = Math.max(0, estado.inimigo.hp - dmg);
+            efeitoImpacto("canvas-inimigo", true);
+            tocarSom(dado === 20 ? "critico" : "acerto");
+          };
+        } else {
+          status = "FALHOU!";
+          mensagem = `${heroi.especial} não atingiu a CD ${cd}.`;
+          executou = () => tocarSom("falha");
+        }
+      } else if (tipo === "cura") {
+        cd = 10;
+        if (dado === 20 || total >= cd) {
+          const cura = dado === 20 ? 14 : 8;
+          status = dado === 20 ? "CURA MAX!" : "CURADO!";
+          mensagem = `${heroi.nome} recuperou ${cura} de HP!`;
+          executou = () => {
+            heroi.hp = Math.min(heroi.hpMax, heroi.hp + cura);
+            tocarSom("cura");
+          };
+        } else {
+          status = "FALHOU!";
+          mensagem = `${heroi.nome} tentou se curar, mas a rolagem falhou.`;
+          executou = () => tocarSom("falha");
+        }
+      } else if (tipo === "fuga") {
+        cd = 13;
+        if (dado === 20 || total >= cd) {
+          status = "FUGIU!";
+          mensagem = `Fuga bem-sucedida! Um novo inimigo apareceu.`;
+          executou = () => {
+            gerarInimigo();
+            atualizarUI();
+            travarBotoes(false);
+          };
+          animarDadoD20(dado, total, cd, status, () => {
+            log(mensagem);
+            executou();
+          });
+          return;
+        } else {
+          status = "PRESO!";
+          mensagem = `Você tentou fugir, mas o inimigo bloqueou o caminho!`;
+          executou = () => tocarSom("falha");
+        }
+      }
+
+      animarDadoD20(dado, total, cd, status, () => {
+        executou();
+        log(mensagem);
+        atualizarUI();
+
+        if (estado.inimigo.hp <= 0) {
+          estado.ouro += estado.inimigo.ouro;
+          estado.nivel++;
+          log(`VITÓRIA! Você ganhou +${estado.inimigo.ouro}G! Avançando para o andar ${estado.nivel}...`);
+          setTimeout(() => {
+            gerarInimigo();
+            atualizarUI();
+            travarBotoes(false);
+          }, 1450);
+        } else {
+          setTimeout(turnoInimigo, 1000);
+        }
+      });
+    }
+
+    function turnoInimigo() {
+      const heroi = heroiAtivo();
+      const dado = Math.floor(Math.random() * 20) + 1;
+
+      if (dado >= 10) {
+        const dmg = estado.inimigo.atk;
+        heroi.hp = Math.max(0, heroi.hp - dmg);
+        efeitoImpacto("canvas-heroi", true);
+        tocarSom("acerto");
+        log(`${estado.inimigo.nome} rolou ${dado} e causou ${dmg} de dano!`);
+      } else {
+        tocarSom("falha");
+        log(`${estado.inimigo.nome} rolou ${dado} e errou o ataque!`);
+      }
+
+      atualizarUI();
+
+      if (heroi.hp <= 0) {
+        log(`${heroi.nome} caiu! A equipe foi curada e retornou ao andar 1.`);
+        estado.nivel = 1;
+        estado.equipe.forEach(h => h.hp = h.hpMax);
+        gerarInimigo();
+        atualizarUI();
+      }
+
+      estado.turnoJogador = true;
+      travarBotoes(false);
+    }
+
+    function invocarHeroi() {
+      if (estado.ouro < 50) {
+        log("Ouro insuficiente! Você precisa de 50G para invocar um herói.");
+        tocarSom("falha");
+        return;
+      }
+      estado.ouro -= 50;
+      const r = Math.random();
+      let escolhido;
+      if (r < 0.08) escolhido = POOL_HEROIS[3];      // Lendário 8%
+      else if (r < 0.25) escolhido = POOL_HEROIS[2]; // Épico 17%
+      else if (r < 0.58) escolhido = POOL_HEROIS[1]; // Raro 33%
+      else escolhido = POOL_HEROIS[0];               // Comum 42%
+
+      const novo = { ...escolhido, hp: escolhido.hpMax };
+      estado.equipe.push(novo);
+      tocarSom("critico");
+      log(`INVOCAÇÃO [${novo.raridade.toUpperCase()}]! ${novo.nome} entrou para sua equipe!`);
+      atualizarUI();
+    }
+
+    function abrirEquipe() {
+      const lista = document.getElementById("lista-equipe");
+      lista.innerHTML = "";
+      estado.equipe.forEach((h, i) => {
+        const card = document.createElement("div");
+        card.className = "card-heroi" + (i === estado.indiceAtivo ? " ativo" : "");
+        const cv = document.createElement("canvas");
+        cv.width = 24;
+        cv.height = 24;
+        cv.id = `card-cv-${i}`;
+        const info = document.createElement("div");
+        info.className = "card-info";
+        info.innerHTML = `<b style="color:#ffcd75">${h.nome}</b> [${h.raridade}]<br>HP: ${h.hp}/${h.hpMax} | ATQ: ${h.atk} | Bônus D20: +${h.bonus}`;
+        card.appendChild(cv);
+        card.appendChild(info);
+        card.onclick = () => {
+          estado.indiceAtivo = i;
+          fecharEquipe();
+          atualizarUI();
+          log(`${h.nome} entrou na batalha!`);
+        };
+        lista.appendChild(card);
+        setTimeout(() => desenharSprite(cv.id, h.sprite), 0);
+      });
+      document.getElementById("modal-equipe").classList.remove("oculto");
+    }
+
+    function fecharEquipe() {
+      document.getElementById("modal-equipe").classList.add("oculto");
+    }
+
+    function atualizarUI() {
+      const h = heroiAtivo();
+      const ini = estado.inimigo;
+
+      document.getElementById("ouro").textContent = estado.ouro;
+      document.getElementById("nivel").textContent = estado.nivel;
+      document.getElementById("qtd-herois").textContent = estado.equipe.length;
+
+      document.getElementById("heroi-nome").textContent = h.nome;
+      document.getElementById("heroi-hp-text").textContent = `${h.hp}/${h.hpMax}`;
+      document.getElementById("heroi-hp-fill").style.width = `${(h.hp / h.hpMax) * 100}%`;
+      const rarEl = document.getElementById("heroi-raridade");
+      rarEl.textContent = h.raridade.toUpperCase();
+      rarEl.className = `raridade-tag rar-${h.raridade}`;
+
+      document.getElementById("btn-especial").innerHTML = `${h.especial.toUpperCase()}<br><small>CD ${h.cdEsp}</small>`;
+
+      document.getElementById("inimigo-nome").textContent = ini.nome;
+      document.getElementById("inimigo-hp-text").textContent = `${ini.hp}/${ini.hpMax}`;
+      document.getElementById("inimigo-hp-fill").style.width = `${(ini.hp / ini.hpMax) * 100}%`;
+      const tagIni = document.getElementById("inimigo-tag");
+      tagIni.textContent = ini.boss ? "CHEFE" : "INIMIGO";
+      tagIni.className = ini.boss ? "raridade-tag rar-Lendario" : "raridade-tag rar-Comum";
+
+      desenharSprite("canvas-heroi", h.sprite);
+      desenharSprite("canvas-inimigo", ini.sprite);
+    }
+
+    gerarInimigo();
+    atualizarUI();
+  </script>
 </body>
 </html>
