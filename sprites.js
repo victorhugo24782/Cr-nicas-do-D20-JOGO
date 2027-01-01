@@ -1,93 +1,78 @@
 // ============================================================================
-// DADO DO DESTINO - MOTOR DE PIXEL ART 128x128 DETALHADO (SPRITES.JS)
-// Desenho por camadas de pixels, paletas de múltiplos tons e contorno nítido
+// DADO DO DESTINO - MOTOR DE PIXEL ART 128x128 (SPRITES.JS)
+// Rostos detalhados, roupas em camadas, armas, inimigos e dithering pixel art
 // ============================================================================
 
 const SPRITE_SIZE = 128;
 
-function criarMatriz128() {
-  return Array.from({ length: SPRITE_SIZE }, () =>
-    Array.from({ length: SPRITE_SIZE }, () => null)
-  );
+function criarGrid128() {
+  const grid = new Array(SPRITE_SIZE);
+  for (let y = 0; y < SPRITE_SIZE; y++) {
+    grid[y] = new Array(SPRITE_SIZE).fill(null);
+  }
+  return grid;
 }
 
-function setPx(mat, x, y, cor) {
+function px(g, x, y, cor) {
   const ix = Math.round(x);
   const iy = Math.round(y);
   if (ix >= 0 && ix < SPRITE_SIZE && iy >= 0 && iy < SPRITE_SIZE && cor) {
-    mat[iy][ix] = cor;
+    g[iy][ix] = cor;
   }
 }
 
-function pintarBloco(mat, x0, y0, largura, altura, cor) {
+function bloco(g, x0, y0, w, h, cor) {
   const xi = Math.round(x0);
   const yi = Math.round(y0);
-  const xf = Math.round(x0 + largura);
-  const yf = Math.round(y0 + altura);
+  const xf = Math.round(x0 + w);
+  const yf = Math.round(y0 + h);
   for (let y = yi; y < yf; y++) {
     for (let x = xi; x < xf; x++) {
-      setPx(mat, x, y, cor);
+      px(g, x, y, cor);
     }
   }
 }
 
-function pintarElipse(mat, cx, cy, rx, ry, cor) {
+function elipse(g, cx, cy, rx, ry, cor) {
+  if (rx <= 0 || ry <= 0) return;
   const minY = Math.floor(cy - ry);
   const maxY = Math.ceil(cy + ry);
   const minX = Math.floor(cx - rx);
   const maxX = Math.ceil(cx + rx);
   for (let y = minY; y <= maxY; y++) {
     for (let x = minX; x <= maxX; x++) {
-      const nx = (x - cx) / rx;
-      const ny = (y - cy) / ry;
-      if (nx * nx + ny * ny <= 1.0) {
-        setPx(mat, x, y, cor);
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      if (dx * dx + dy * dy <= 1.0) {
+        px(g, x, y, cor);
       }
     }
   }
 }
 
-function pintarAnelElipse(mat, cx, cy, rx, ry, espessura, cor) {
-  const minY = Math.floor(cy - ry - espessura);
-  const maxY = Math.ceil(cy + ry + espessura);
-  const minX = Math.floor(cx - rx - espessura);
-  const maxX = Math.ceil(cx + rx + espessura);
+function anelElipse(g, cx, cy, rx, ry, esp, cor) {
+  const minY = Math.floor(cy - ry - esp);
+  const maxY = Math.ceil(cy + ry + esp);
+  const minX = Math.floor(cx - rx - esp);
+  const maxX = Math.ceil(cx + rx + esp);
+  const rInX = Math.max(0.5, rx - esp);
+  const rInY = Math.max(0.5, ry - esp);
   for (let y = minY; y <= maxY; y++) {
     for (let x = minX; x <= maxX; x++) {
-      const nx = (x - cx) / rx;
-      const ny = (y - cy) / ry;
-      const dist = nx * nx + ny * ny;
-      const rxIn = Math.max(0.5, rx - espessura);
-      const ryIn = Math.max(0.5, ry - espessura);
-      const nxIn = (x - cx) / rxIn;
-      const nyIn = (y - cy) / ryIn;
-      const distIn = nxIn * nxIn + nyIn * nyIn;
-      if (dist <= 1.0 && distIn >= 0.85) {
-        setPx(mat, x, y, cor);
+      const dOut = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+      const dIn = ((x - cx) / rInX) ** 2 + ((y - cy) / rInY) ** 2;
+      if (dOut <= 1.02 && dIn >= 0.82) {
+        px(g, x, y, cor);
       }
     }
   }
 }
 
-function pintarLinha(mat, x0, y0, x1, y1, cor, raio = 1) {
-  const dx = x1 - x0;
-  const dy = y1 - y0;
-  const passos = Math.max(Math.abs(dx), Math.abs(dy)) * 2;
-  if (passos === 0) {
-    pintarElipse(mat, x0, y0, raio, raio, cor);
-    return;
-  }
-  for (let i = 0; i <= passos; i++) {
-    const t = i / passos;
-    pintarElipse(mat, x0 + dx * t, y0 + dy * t, raio, raio, cor);
-  }
-}
-
-function pintarTriangulo(mat, p0, p1, p2, cor) {
-  const pts = [p0, p1, p2];
+function poligono(g, pontos, cor) {
+  if (!pontos || pontos.length < 3) return;
   let minY = SPRITE_SIZE;
   let maxY = 0;
-  for (const [, y] of pts) {
+  for (const [, y] of pontos) {
     if (y < minY) minY = Math.floor(y);
     if (y > maxY) maxY = Math.ceil(y);
   }
@@ -96,53 +81,67 @@ function pintarTriangulo(mat, p0, p1, p2, cor) {
 
   for (let y = minY; y <= maxY; y++) {
     const inter = [];
-    for (let i = 0; i < 3; i++) {
-      const [ax, ay] = pts[i];
-      const [bx, by] = pts[(i + 1) % 3];
-      if ((ay <= y && by > y) || (by <= y && ay > y)) {
-        const x = ax + ((y - ay) * (bx - ax)) / (by - ay);
-        inter.push(x);
+    for (let i = 0; i < pontos.length; i++) {
+      const [x1, y1] = pontos[i];
+      const [x2, y2] = pontos[(i + 1) % pontos.length];
+      if ((y1 <= y && y2 > y) || (y2 <= y && y1 > y)) {
+        inter.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1));
       }
     }
     inter.sort((a, b) => a - b);
-    if (inter.length >= 2) {
-      const xIni = Math.max(0, Math.floor(inter[0]));
-      const xFim = Math.min(SPRITE_SIZE - 1, Math.ceil(inter[1]));
+    for (let i = 0; i < inter.length; i += 2) {
+      if (inter[i + 1] === undefined) break;
+      const xIni = Math.max(0, Math.floor(inter[i]));
+      const xFim = Math.min(SPRITE_SIZE - 1, Math.ceil(inter[i + 1]));
       for (let x = xIni; x <= xFim; x++) {
-        setPx(mat, x, y, cor);
+        px(g, x, y, cor);
       }
     }
   }
 }
 
-function aplicarDithering(mat, x0, y0, largura, altura, corA, corB, modo = 2) {
+function linha(g, x0, y0, x1, y1, cor, raio = 1.0) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const passos = Math.max(Math.abs(dx), Math.abs(dy)) * 2;
+  if (passos === 0) {
+    elipse(g, x0, y0, raio, raio, cor);
+    return;
+  }
+  for (let i = 0; i <= passos; i++) {
+    const t = i / passos;
+    elipse(g, x0 + dx * t, y0 + dy * t, raio, raio, cor);
+  }
+}
+
+function dither(g, x0, y0, w, h, corA, corB, grade = 2) {
   const xi = Math.round(x0);
   const yi = Math.round(y0);
-  const xf = Math.round(x0 + largura);
-  const yf = Math.round(y0 + altura);
+  const xf = Math.round(x0 + w);
+  const yf = Math.round(y0 + h);
   for (let y = yi; y < yf; y++) {
     for (let x = xi; x < xf; x++) {
-      const ativa = modo === 2 ? ((x + y) % 2 === 0) : ((x % 2 === 0) && (y % 2 === 0));
-      if (ativa && mat[y] && mat[y][x] !== undefined) {
-        setPx(mat, x, y, corA);
+      const par = grade === 2 ? ((x + y) % 2 === 0) : ((x % 2 === 0) && (y % 2 === 0));
+      if (par) {
+        px(g, x, y, corA);
       } else if (corB) {
-        setPx(mat, x, y, corB);
+        px(g, x, y, corB);
       }
     }
   }
 }
 
-function aplicarContornoPixelArt(mat, corContorno = "#140b18") {
-  const snap = mat.map(linha => linha.slice());
-  const direcoes = [
+function contornar(g, corContorno = "#140b18") {
+  const copia = g.map(r => r.slice());
+  const dirs = [
     [1, 0], [-1, 0], [0, 1], [0, -1]
   ];
   for (let y = 1; y < SPRITE_SIZE - 1; y++) {
     for (let x = 1; x < SPRITE_SIZE - 1; x++) {
-      if (snap[y][x] === null) {
-        for (const [dx, dy] of direcoes) {
-          if (snap[y + dy][x + dx] !== null) {
-            mat[y][x] = corContorno;
+      if (copia[y][x] === null) {
+        for (const [dx, dy] of dirs) {
+          if (copia[y + dy][x + dx] !== null) {
+            g[y][x] = corContorno;
             break;
           }
         }
@@ -151,510 +150,595 @@ function aplicarContornoPixelArt(mat, corContorno = "#140b18") {
   }
 }
 
-function desenharSombraBase(mat, cx = 64, cy = 121, rx = 30) {
+function sombraChao(g, cx = 64, cy = 121, rx = 30) {
   for (let y = cy - 4; y <= cy + 4; y++) {
     for (let x = cx - rx; x <= cx + rx; x++) {
       const dx = (x - cx) / rx;
       const dy = (y - cy) / 4;
-      if (dx * dx + dy * dy <= 1.0 && mat[y] && !mat[y][x]) {
-        setPx(mat, x, y, "rgba(10, 6, 16, 0.55)");
+      if (dx * dx + dy * dy <= 1.0 && g[y] && !g[y][x]) {
+        px(g, x, y, "rgba(10, 6, 16, 0.55)");
       }
     }
   }
 }
 
 // ============================================================================
-// CABEÇA E ROSTO DETALHADO (ESTILO ANIME / PIXEL ART 128x128)
+// MÓDULO DE CABEÇA, ROSTO E CABELO EM CAMADAS (128x128)
 // ============================================================================
 
-function pintarCabecaDetalhada(mat, cx, cy, pal) {
-  // Cabelo longo / esvoaçante atrás
-  pintarElipse(mat, cx - 3, cy + 18, 15, 23, pal.cabSombraFundo);
-  pintarTriangulo(mat, [cx - 16, cy + 2], [cx - 31, cy + 26], [cx - 8, cy + 34], pal.cabSombraFundo);
-  pintarTriangulo(mat, [cx - 12, cy + 8], [cx - 25, cy + 38], [cx - 4, cy + 40], pal.cabSombra);
-  pintarTriangulo(mat, [cx + 12, cy + 4], [cx + 23, cy + 28], [cx + 5, cy + 32], pal.cabSombraFundo);
+function desenharRostoEFeicoes(g, cx, cy, p) {
+  // Cabelo traseiro em camadas com movimento
+  elipse(g, cx - 3, cy + 18, 15.5, 23, p.cabEscuro);
+  poligono(g, [
+    [cx - 16, cy + 2],
+    [cx - 32, cy + 25],
+    [cx - 18, cy + 28],
+    [cx - 8, cy + 34]
+  ], p.cabEscuro);
+  poligono(g, [
+    [cx - 13, cy + 8],
+    [cx - 26, cy + 37],
+    [cx - 14, cy + 38],
+    [cx - 4, cy + 41]
+  ], p.cabSombra);
+  poligono(g, [
+    [cx + 12, cy + 4],
+    [cx + 24, cy + 27],
+    [cx + 14, cy + 30],
+    [cx + 5, cy + 33]
+  ], p.cabEscuro);
 
-  // Orelhas discretas
-  pintarElipse(mat, cx - 10, cy + 2, 2.2, 3.5, pal.peleSombra);
-  pintarElipse(mat, cx + 10, cy + 2, 2.2, 3.5, pal.pele);
+  // Pescoço com sombra sob o queixo
+  bloco(g, cx - 3.5, cy + 9, 7, 7, p.peleSombra);
+  bloco(g, cx - 2.5, cy + 9, 4, 6, p.pele);
 
-  // Rosto com sombreamento na mandíbula
-  pintarElipse(mat, cx, cy, 10.5, 11.5, pal.pele);
-  aplicarDithering(mat, cx - 8, cy + 5, 16, 5.5, pal.peleSombra, pal.pele, 2);
-  pintarBloco(mat, cx - 4, cy + 9.5, 8, 2, pal.peleSombra);
+  // Orelhas com detalhe interno
+  elipse(g, cx - 10.2, cy + 2, 2.3, 3.6, p.peleSombra);
+  px(g, cx - 10.2, cy + 2, p.peleEscuro || p.peleSombra);
+  elipse(g, cx + 10.2, cy + 2, 2.3, 3.6, p.pele);
+  px(g, cx + 10.2, cy + 2, p.peleSombra);
 
-  // Olho esquerdo (levemente mais distante)
-  pintarElipse(mat, cx - 4.5, cy + 1, 2.3, 3.1, "#180f1c");
-  pintarElipse(mat, cx - 4.5, cy + 0.5, 1.7, 2.3, pal.olho);
-  pintarElipse(mat, cx - 4.5, cy + 1.4, 1.0, 1.1, pal.olhoLuz);
-  setPx(mat, cx - 5.4, cy - 0.8, "#ffffff");
-  setPx(mat, cx - 5.4, cy + 0.2, "#ffffff");
+  // Contorno facial suave e sombreamento no queixo/bochecha distante
+  elipse(g, cx, cy, 10.5, 11.5, p.pele);
+  dither(g, cx - 8.5, cy + 4.5, 17, 6.5, p.peleSombra, p.pele, 2);
+  bloco(g, cx - 4, cy + 9.5, 8, 2, p.peleSombra);
 
-  // Olho direito (em destaque com brilho duplo)
-  pintarElipse(mat, cx + 5.2, cy + 1, 2.5, 3.3, "#180f1c");
-  pintarElipse(mat, cx + 5.2, cy + 0.5, 1.9, 2.5, pal.olho);
-  pintarElipse(mat, cx + 5.2, cy + 1.5, 1.1, 1.2, pal.olhoLuz);
-  setPx(mat, cx + 4.2, cy - 0.9, "#ffffff");
-  setPx(mat, cx + 4.2, cy + 0.1, "#ffffff");
-  setPx(mat, cx + 6.1, cy + 1.8, "#ffffff");
+  // Olho esquerdo
+  const lx = cx - 4.6;
+  const ly = cy + 1.0;
+  elipse(g, lx, ly, 2.5, 3.3, "#170e1a");
+  elipse(g, lx, ly + 0.4, 1.9, 2.5, p.olho);
+  elipse(g, lx, ly + 1.4, 1.1, 1.2, p.olhoBrilho);
+  bloco(g, lx - 1.5, ly - 1.5, 1.4, 1.8, "#ffffff");
+  px(g, lx + 0.8, ly + 1.5, "#ffffff");
+  // Cílio superior esquerdo
+  linha(g, lx - 2.4, ly - 2.5, lx + 2.0, ly - 2.2, "#170e1a", 0.7);
 
-  // Sobrancelhas finas e expressão
-  pintarLinha(mat, cx - 7.5, cy - 3.5, cx - 2.5, cy - 4.5, pal.cabSombra, 0.8);
-  pintarLinha(mat, cx + 3.2, cy - 4.5, cx + 8.2, cy - 3.5, pal.cabSombra, 0.8);
+  // Olho direito
+  const rx = cx + 5.2;
+  const ry = cy + 1.0;
+  elipse(g, rx, ry, 2.6, 3.4, "#170e1a");
+  elipse(g, rx, ry + 0.4, 2.0, 2.6, p.olho);
+  elipse(g, rx, ry + 1.5, 1.2, 1.3, p.olhoBrilho);
+  bloco(g, rx - 1.5, ry - 1.6, 1.5, 1.9, "#ffffff");
+  px(g, rx + 0.9, ry + 1.6, "#ffffff");
+  linha(g, rx - 2.0, ry - 2.2, rx + 2.5, ry - 2.6, "#170e1a", 0.7);
 
-  // Bochechas coradas sutis e boca
-  aplicarDithering(mat, cx - 8.5, cy + 3.5, 3.5, 2, "#ff8fa3", null, 2);
-  aplicarDithering(mat, cx + 5.5, cy + 3.5, 3.5, 2, "#ff8fa3", null, 2);
-  pintarBloco(mat, cx + 0.5, cy + 6.8, 2.2, 1.1, "#a85757");
+  // Sobrancelhas expressivas
+  linha(g, cx - 7.6, cy - 3.6, cx - 2.4, cy - 4.6, p.cabSombra, 0.8);
+  linha(g, cx + 3.0, cy - 4.6, cx + 8.2, cy - 3.6, p.cabSombra, 0.8);
 
-  // Topo do cabelo e franja em mechas
-  pintarElipse(mat, cx, cy - 6.5, 12.2, 6.8, pal.cab);
-  aplicarDithering(mat, cx - 9, cy - 11.5, 18, 3.5, pal.cabLuz, pal.cab, 2);
-  pintarTriangulo(mat, [cx - 11.5, cy - 4.5], [cx - 13.5, cy + 8.5], [cx - 6.5, cy - 2.5], pal.cab);
-  pintarTriangulo(mat, [cx - 6.5, cy - 5.0], [cx - 4.5, cy + 6.5], [cx - 1.5, cy - 4.0], pal.cab);
-  pintarTriangulo(mat, [cx - 1.5, cy - 5.0], [cx + 1.5, cy + 5.5], [cx + 3.5, cy - 4.5], pal.cab);
-  pintarTriangulo(mat, [cx + 3.5, cy - 4.5], [cx + 8.5, cy + 8.0], [cx + 11.5, cy - 3.5], pal.cabSombra);
+  // Nariz sutil e bochechas coradas
+  px(g, cx + 0.4, cy + 3.8, p.peleSombra);
+  dither(g, cx - 8.5, cy + 3.5, 3.6, 2.2, "#ff8fa3", null, 2);
+  dither(g, cx + 5.3, cy + 3.5, 3.6, 2.2, "#ff8fa3", null, 2);
+
+  // Boca delicada
+  bloco(g, cx + 0.4, cy + 6.8, 2.4, 1.1, "#a85757");
+  px(g, cx + 0.2, cy + 6.5, "#c97a7a");
+
+  // Topo do cabelo e mechas da franja
+  elipse(g, cx, cy - 6.5, 12.4, 7.0, p.cab);
+  dither(g, cx - 9.5, cy - 11.8, 19, 3.8, p.cabLuz, p.cab, 2);
+  // Brilho horizontal no cabelo (estilo anime)
+  bloco(g, cx - 6, cy - 8.5, 12, 1.5, p.cabLuz);
+
+  poligono(g, [
+    [cx - 11.5, cy - 4.5],
+    [cx - 14.0, cy + 9.0],
+    [cx - 6.5, cy - 2.5]
+  ], p.cab);
+  poligono(g, [
+    [cx - 6.5, cy - 5.0],
+    [cx - 4.2, cy + 6.8],
+    [cx - 1.5, cy - 4.0]
+  ], p.cab);
+  poligono(g, [
+    [cx - 1.5, cy - 5.0],
+    [cx + 1.6, cy + 5.8],
+    [cx + 3.6, cy - 4.5]
+  ], p.cab);
+  poligono(g, [
+    [cx + 3.6, cy - 4.5],
+    [cx + 9.0, cy + 8.2],
+    [cx + 11.8, cy - 3.5]
+  ], p.cabSombra);
 }
 
 // ============================================================================
-// 1. KAGUYA - MAGA ASTRAL (CHAPÉU LARGO, VESTE ROXA, CAJADO DE CRISTAL CIANO)
+// 1. KAGUYA - MAGA ASTRAL
 // ============================================================================
 
-function construirKaguya() {
-  const mat = criarMatriz128();
-  const pal = {
+function gerarKaguya() {
+  const g = criarGrid128();
+  const p = {
     pele: "#f6ccb0",
     peleSombra: "#d4946e",
+    peleEscuro: "#b57450",
     cab: "#b57edc",
     cabSombra: "#76389c",
-    cabSombraFundo: "#4c1d6b",
+    cabEscuro: "#4c1d6b",
     cabLuz: "#ebd8fa",
     olho: "#ff4d6d",
-    olhoLuz: "#ffb3c1",
-    veste: "#42336e",
-    vesteSombra: "#251b42",
-    vesteLuz: "#6954a6",
+    olhoBrilho: "#ffb3c1",
+    roupa: "#42336e",
+    roupaSombra: "#251b42",
+    roupaLuz: "#6954a6",
     detalhe: "#48cae4",
-    ouro: "#ffd166"
+    ouro: "#ffd166",
+    ouroEscuro: "#b8861b"
   };
 
-  // Cajado longo com orbe astral brilhante
-  pintarLinha(mat, 97, 22, 86, 117, "#4a2c18", 2.2);
-  pintarLinha(mat, 97, 22, 86, 117, "#7f4f24", 1.0);
-  pintarAnelElipse(mat, 98, 17, 7.5, 7.5, 2.0, pal.ouro);
-  pintarElipse(mat, 98, 17, 6.0, 6.0, pal.detalhe);
-  pintarElipse(mat, 96, 15, 2.5, 2.5, "#caf0f8");
-  pintarBloco(mat, 95, 14, 2, 2, "#ffffff");
+  // Cajado astral com orbe luminoso
+  linha(g, 97, 22, 86, 117, "#4a2c18", 2.2);
+  linha(g, 97, 22, 86, 117, "#7f4f24", 1.0);
+  anelElipse(g, 98, 17, 7.8, 7.8, 2.0, p.ouro);
+  elipse(g, 98, 17, 6.0, 6.0, p.detalhe);
+  elipse(g, 96, 15, 2.6, 2.6, "#caf0f8");
+  bloco(g, 95, 14, 2, 2, "#ffffff");
 
-  // Manto e saia longa em camadas
-  pintarTriangulo(mat, [49, 55], [77, 55], [89, 115], pal.vesteSombra);
-  pintarTriangulo(mat, [52, 55], [74, 55], [83, 113], pal.veste);
-  aplicarDithering(mat, 53, 86, 30, 25, pal.vesteSombra, pal.veste, 2);
-  pintarBloco(mat, 57, 57, 15, 36, pal.vesteLuz);
+  // Manto e vestido em camadas com borda ciano e dourada
+  poligono(g, [[49, 55], [77, 55], [90, 115], [47, 115]], p.roupaSombra);
+  poligono(g, [[52, 55], [74, 55], [83, 113], [53, 113]], p.roupa);
+  dither(g, 52, 86, 32, 26, p.roupaSombra, p.roupa, 2);
+  poligono(g, [[57, 57], [71, 57], [74, 94], [56, 94]], p.roupaLuz);
 
-  // Faixa dourada e ornamento ciano
-  pintarBloco(mat, 51, 74, 24, 4, pal.ouro);
-  pintarBloco(mat, 61, 57, 4, 52, pal.detalhe);
-  pintarBloco(mat, 60, 74, 6, 6, pal.ouro);
+  // Gola e faixa central bordada
+  poligono(g, [[54, 55], [72, 55], [63, 66]], p.detalhe);
+  bloco(g, 51, 74, 24, 4, p.ouro);
+  bloco(g, 61, 57, 4, 54, p.detalhe);
+  bloco(g, 60, 74, 6, 6, p.ouro);
+  px(g, 62, 76, "#ffffff");
 
-  // Mangas e mãos
-  pintarLinha(mat, 54, 59, 41, 75, pal.veste, 3.2);
-  pintarElipse(mat, 40, 77, 3.6, 3.6, pal.peleSombra);
-  pintarLinha(mat, 74, 59, 89, 65, pal.veste, 3.2);
-  pintarElipse(mat, 91, 66, 3.6, 3.6, pal.pele);
+  // Mangas bufantes e mãos
+  linha(g, 54, 59, 41, 75, p.roupa, 3.4);
+  elipse(g, 41, 74, 4.2, 4.2, p.ouro);
+  elipse(g, 40, 78, 3.5, 3.5, p.peleSombra);
 
-  // Botas
-  pintarBloco(mat, 52, 109, 9, 9, pal.vesteSombra);
-  pintarBloco(mat, 68, 109, 10, 9, pal.vesteSombra);
-  pintarBloco(mat, 52, 108, 9, 2, pal.ouro);
-  pintarBloco(mat, 68, 108, 10, 2, pal.ouro);
+  linha(g, 74, 59, 89, 65, p.roupa, 3.4);
+  elipse(g, 88, 64, 4.2, 4.2, p.ouro);
+  elipse(g, 91, 66, 3.5, 3.5, p.pele);
 
-  pintarCabecaDetalhada(mat, 63, 42, pal);
+  // Botas de maga
+  bloco(g, 52, 109, 9, 9, p.roupaSombra);
+  bloco(g, 68, 109, 10, 9, p.roupaSombra);
+  bloco(g, 52, 108, 9, 2, p.ouro);
+  bloco(g, 68, 108, 10, 2, p.ouro);
 
-  // Chapéu largo de maga
-  pintarElipse(mat, 63, 31, 25, 5.5, pal.vesteSombra);
-  pintarElipse(mat, 63, 30, 23, 4.2, pal.vesteLuz);
-  pintarBloco(mat, 44, 29, 38, 2, pal.ouro);
-  pintarTriangulo(mat, [47, 29], [66, 7], [79, 29], pal.veste);
-  pintarTriangulo(mat, [49, 29], [66, 7], [64, 29], pal.vesteLuz);
+  desenharRostoEFeicoes(g, 63, 42, p);
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 32);
-  return mat;
+  // Chapéu largo de maga astral
+  elipse(g, 63, 31, 25.5, 5.6, p.roupaSombra);
+  elipse(g, 63, 30, 23.5, 4.3, p.roupaLuz);
+  bloco(g, 44, 29, 38, 2, p.ouro);
+  poligono(g, [[47, 29], [66, 6], [79, 29]], p.roupa);
+  poligono(g, [[49, 29], [66, 6], [64, 29]], p.roupaLuz);
+  elipse(g, 66, 6, 2.5, 2.5, p.ouro);
+
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 32);
+  return g;
 }
 
 // ============================================================================
-// 2. LYRA - PALADINA (ARMADURA AZUL/DOURADA, CAPA CELESTE, LANÇA)
+// 2. LYRA - PALADINA
 // ============================================================================
 
-function construirLyra() {
-  const mat = criarMatriz128();
-  const pal = {
+function gerarLyra() {
+  const g = criarGrid128();
+  const p = {
     pele: "#f6c9a6",
     peleSombra: "#d4946e",
+    peleEscuro: "#b57450",
     cab: "#f6c85f",
     cabSombra: "#b7791f",
-    cabSombraFundo: "#7a4e10",
+    cabEscuro: "#7a4e10",
     cabLuz: "#fff3b0",
     olho: "#2b9348",
-    olhoLuz: "#b7e4c7",
-    veste: "#35588c",
-    vesteSombra: "#1b2e4d",
-    vesteLuz: "#638ec9",
+    olhoBrilho: "#b7e4c7",
+    roupa: "#35588c",
+    roupaSombra: "#1b2e4d",
+    roupaLuz: "#638ec9",
     detalhe: "#48cae4",
-    ouro: "#ffd166"
+    ouro: "#ffd166",
+    ouroEscuro: "#b8861b"
   };
 
-  // Lança de cavaleira
-  pintarLinha(mat, 99, 10, 88, 118, "#5c3a21", 2.0);
-  pintarTriangulo(mat, [95, 14], [103, 3], [105, 18], "#edf2f4");
-  pintarBloco(mat, 94, 15, 8, 3, pal.ouro);
+  // Lança longa da guarda real
+  linha(g, 99, 10, 88, 118, "#5c3a21", 2.0);
+  poligono(g, [[95, 14], [103, 3], [105, 18]], "#edf2f4");
+  poligono(g, [[95, 14], [103, 3], [100, 16]], "#ffffff");
+  bloco(g, 94, 15, 8, 3, p.ouro);
 
-  // Capa azul esvoaçante
-  pintarTriangulo(mat, [50, 56], [74, 56], [33, 106], "#184e77");
-  pintarTriangulo(mat, [52, 56], [72, 56], [42, 102], "#277da1");
-  aplicarDithering(mat, 38, 84, 24, 18, "#184e77", "#277da1", 2);
+  // Capa celeste em camadas
+  poligono(g, [[50, 56], [74, 56], [33, 106], [46, 106]], "#184e77");
+  poligono(g, [[52, 56], [72, 56], [42, 102], [54, 102]], "#277da1");
+  dither(g, 38, 84, 24, 18, "#184e77", "#277da1", 2);
 
-  // Peitoral de armadura
-  pintarBloco(mat, 52, 56, 22, 24, pal.veste);
-  aplicarDithering(mat, 52, 66, 22, 14, pal.vesteSombra, pal.veste, 2);
-  pintarBloco(mat, 55, 58, 16, 10, pal.vesteLuz);
-  pintarBloco(mat, 51, 76, 24, 5, pal.ouro);
+  // Peitoral de armadura com detalhes dourados
+  bloco(g, 52, 56, 22, 24, p.roupa);
+  dither(g, 52, 66, 22, 14, p.roupaSombra, p.roupa, 2);
+  bloco(g, 55, 58, 16, 10, p.roupaLuz);
+  bloco(g, 61, 58, 4, 18, p.ouro);
+  bloco(g, 51, 76, 24, 5, p.ouro);
+  bloco(g, 60, 75, 6, 6, p.detalhe);
 
-  // Pernas e grevas
-  pintarBloco(mat, 53, 81, 8, 18, pal.pele);
-  pintarBloco(mat, 67, 81, 8, 18, pal.pele);
-  pintarBloco(mat, 52, 98, 10, 20, pal.veste);
-  pintarBloco(mat, 67, 98, 10, 20, pal.vesteLuz);
-  pintarBloco(mat, 52, 98, 10, 3, pal.ouro);
-  pintarBloco(mat, 67, 98, 10, 3, pal.ouro);
+  // Pernas e grevas metálicas
+  bloco(g, 53, 81, 8, 18, p.pele);
+  bloco(g, 67, 81, 8, 18, p.pele);
+  bloco(g, 52, 98, 10, 20, p.roupa);
+  bloco(g, 67, 98, 10, 20, p.roupaLuz);
+  bloco(g, 52, 98, 10, 3, p.ouro);
+  bloco(g, 67, 98, 10, 3, p.ouro);
 
-  // Ombreiras e braço
-  pintarElipse(mat, 50, 58, 5.5, 4.5, pal.ouro);
-  pintarElipse(mat, 76, 58, 5.5, 4.5, pal.ouro);
-  pintarLinha(mat, 76, 62, 91, 68, pal.veste, 3.0);
-  pintarElipse(mat, 92, 69, 3.4, 3.4, pal.pele);
+  // Ombreiras e braço direito
+  elipse(g, 50, 58, 5.5, 4.5, p.ouro);
+  elipse(g, 76, 58, 5.5, 4.5, p.ouro);
+  linha(g, 76, 62, 91, 68, p.roupa, 3.0);
+  elipse(g, 92, 69, 3.4, 3.4, p.pele);
 
-  pintarCabecaDetalhada(mat, 63, 42, pal);
+  desenharRostoEFeicoes(g, 63, 42, p);
 
-  // Tiara dourada
-  pintarLinha(mat, 54, 31, 63, 25, pal.ouro, 1.5);
-  pintarLinha(mat, 63, 25, 72, 31, pal.ouro, 1.5);
-  pintarElipse(mat, 63, 25, 2.2, 2.2, pal.detalhe);
+  // Tiara dourada com gema
+  linha(g, 54, 31, 63, 25, p.ouro, 1.5);
+  linha(g, 63, 25, 72, 31, p.ouro, 1.5);
+  elipse(g, 63, 25, 2.2, 2.2, p.detalhe);
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 30);
-  return mat;
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 30);
+  return g;
 }
 
 // ============================================================================
-// 3. SYLVIA - ARQUEIRA (TÚNICA VERDE FLORESTA, COURO, ARCO E FLECHA)
+// 3. SYLVIA - ARQUEIRA
 // ============================================================================
 
-function construirSylvia() {
-  const mat = criarMatriz128();
-  const pal = {
+function gerarSylvia() {
+  const g = criarGrid128();
+  const p = {
     pele: "#f6c9a6",
     peleSombra: "#d4946e",
+    peleEscuro: "#b57450",
     cab: "#b07d62",
     cabSombra: "#6f4518",
-    cabSombraFundo: "#46290d",
+    cabEscuro: "#46290d",
     cabLuz: "#ddb892",
     olho: "#40916c",
-    olhoLuz: "#b7e4c7",
-    veste: "#2d6a4f",
-    vesteSombra: "#1b4332",
-    vesteLuz: "#52b788",
+    olhoBrilho: "#b7e4c7",
+    roupa: "#2d6a4f",
+    roupaSombra: "#1b4332",
+    roupaLuz: "#52b788",
     detalhe: "#e9d8a6",
     ouro: "#ffd166"
   };
 
-  // Arco curvo e flecha
+  // Arco curvo e flecha engatilhada
   for (let a = -1.1; a <= 1.1; a += 0.04) {
     const ax = 95 + Math.cos(a) * 14;
     const ay = 64 + Math.sin(a) * 32;
-    pintarLinha(mat, ax, ay, ax, ay, "#7f4f24", 1.8);
+    linha(g, ax, ay, ax, ay, "#7f4f24", 1.8);
   }
-  pintarLinha(mat, 104, 34, 104, 94, "#ffffff", 0.7);
-  pintarLinha(mat, 76, 64, 114, 64, pal.ouro, 1.2);
-  pintarTriangulo(mat, [112, 61], [118, 64], [112, 67], "#edf2f4");
+  linha(g, 104, 34, 104, 94, "#ffffff", 0.7);
+  linha(g, 76, 64, 114, 64, p.ouro, 1.2);
+  poligono(g, [[112, 61], [118, 64], [112, 67]], "#edf2f4");
 
-  // Túnica da floresta
-  pintarTriangulo(mat, [52, 56], [74, 56], [80, 86], pal.veste);
-  aplicarDithering(mat, 54, 70, 22, 16, pal.vesteSombra, pal.veste, 2);
-  pintarBloco(mat, 56, 58, 16, 12, pal.vesteLuz);
-  pintarBloco(mat, 52, 74, 22, 4, "#7f4f24");
-  pintarBloco(mat, 61, 74, 4, 18, pal.detalhe);
+  // Túnica de patrulheira com cinto e aba
+  poligono(g, [[52, 56], [74, 56], [80, 86], [48, 86]], p.roupa);
+  dither(g, 54, 70, 22, 16, p.roupaSombra, p.roupa, 2);
+  bloco(g, 56, 58, 16, 12, p.roupaLuz);
+  bloco(g, 52, 74, 22, 4, "#7f4f24");
+  bloco(g, 61, 74, 4, 18, p.detalhe);
 
   // Pernas e botas de couro
-  pintarBloco(mat, 54, 86, 7, 14, pal.pele);
-  pintarBloco(mat, 67, 86, 7, 14, pal.pele);
-  pintarBloco(mat, 53, 98, 9, 20, "#7f4f24");
-  pintarBloco(mat, 67, 98, 9, 20, "#7f4f24");
-  pintarBloco(mat, 53, 98, 9, 3, pal.vesteLuz);
-  pintarBloco(mat, 67, 98, 9, 3, pal.vesteLuz);
+  bloco(g, 54, 86, 7, 14, p.pele);
+  bloco(g, 67, 86, 7, 14, p.pele);
+  bloco(g, 53, 98, 9, 20, "#7f4f24");
+  bloco(g, 67, 98, 9, 20, "#7f4f24");
+  bloco(g, 53, 98, 9, 3, p.roupaLuz);
+  bloco(g, 67, 98, 9, 3, p.roupaLuz);
 
-  pintarLinha(mat, 73, 60, 86, 64, pal.veste, 3.0);
-  pintarLinha(mat, 53, 60, 42, 72, pal.veste, 3.0);
-  pintarElipse(mat, 41, 74, 3.4, 3.4, pal.peleSombra);
+  // Braços
+  linha(g, 73, 60, 86, 64, p.roupa, 3.0);
+  elipse(g, 87, 65, 3.3, 3.3, p.pele);
+  linha(g, 53, 60, 42, 72, p.roupa, 3.0);
+  elipse(g, 41, 74, 3.4, 3.4, p.peleSombra);
 
-  pintarCabecaDetalhada(mat, 63, 42, pal);
+  desenharRostoEFeicoes(g, 63, 42, p);
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 28);
-  return mat;
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 28);
+  return g;
 }
 
 // ============================================================================
-// 4. FREYA - VALQUÍRIA (CARMESIM E OURO, CABELO PRATEADO/CREME, ESPADA)
+// 4. FREYA - VALQUÍRIA
 // ============================================================================
 
-function construirFreya() {
-  const mat = criarMatriz128();
-  const pal = {
+function gerarFreya() {
+  const g = criarGrid128();
+  const p = {
     pele: "#f6c9a6",
     peleSombra: "#d4946e",
+    peleEscuro: "#b57450",
     cab: "#ede0d4",
     cabSombra: "#9c8978",
-    cabSombraFundo: "#6b5b4d",
+    cabEscuro: "#6b5b4d",
     cabLuz: "#ffffff",
     olho: "#e63946",
-    olhoLuz: "#ffccd5",
-    veste: "#9b2226",
-    vesteSombra: "#590d12",
-    vesteLuz: "#d62828",
+    olhoBrilho: "#ffccd5",
+    roupa: "#9b2226",
+    roupaSombra: "#590d12",
+    roupaLuz: "#d62828",
     detalhe: "#ffb703",
     ouro: "#ffd166"
   };
 
-  // Espada larga heroica
-  pintarTriangulo(mat, [84, 68], [98, 12], [104, 18], "#e0e7ef");
-  pintarTriangulo(mat, [84, 68], [98, 12], [95, 16], "#ffffff");
-  pintarBloco(mat, 79, 66, 20, 4, pal.ouro);
-  pintarLinha(mat, 87, 70, 82, 82, "#5c3a21", 2.2);
+  // Lâmina ampla de valquíria
+  poligono(g, [[84, 68], [98, 12], [104, 18], [90, 70]], "#e0e7ef");
+  poligono(g, [[84, 68], [98, 12], [95, 16], [86, 68]], "#ffffff");
+  bloco(g, 79, 66, 20, 4, p.ouro);
+  linha(g, 87, 70, 82, 82, "#5c3a21", 2.2);
 
-  // Peitoral valquíria
-  pintarBloco(mat, 51, 56, 24, 24, pal.veste);
-  aplicarDithering(mat, 51, 66, 24, 14, pal.vesteSombra, pal.veste, 2);
-  pintarBloco(mat, 54, 58, 18, 10, pal.vesteLuz);
-  pintarBloco(mat, 50, 76, 26, 5, pal.ouro);
+  // Armadura carmesim e ouro
+  bloco(g, 51, 56, 24, 24, p.roupa);
+  dither(g, 51, 66, 24, 14, p.roupaSombra, p.roupa, 2);
+  bloco(g, 54, 58, 18, 10, p.roupaLuz);
+  bloco(g, 50, 76, 26, 5, p.ouro);
 
-  // Pernas e botas altas
-  pintarBloco(mat, 53, 81, 8, 16, pal.pele);
-  pintarBloco(mat, 67, 81, 8, 16, pal.pele);
-  pintarBloco(mat, 52, 94, 10, 24, pal.vesteSombra);
-  pintarBloco(mat, 67, 94, 10, 24, pal.veste);
-  pintarBloco(mat, 52, 94, 10, 3, pal.ouro);
-  pintarBloco(mat, 67, 94, 10, 3, pal.ouro);
+  // Pernas e botas longas
+  bloco(g, 53, 81, 8, 16, p.pele);
+  bloco(g, 67, 81, 8, 16, p.pele);
+  bloco(g, 52, 94, 10, 24, p.roupaSombra);
+  bloco(g, 67, 94, 10, 24, p.roupa);
+  bloco(g, 52, 94, 10, 3, p.ouro);
+  bloco(g, 67, 94, 10, 3, p.ouro);
 
-  pintarElipse(mat, 50, 58, 5, 4, pal.ouro);
-  pintarElipse(mat, 76, 58, 5, 4, pal.ouro);
-  pintarLinha(mat, 76, 62, 88, 68, pal.veste, 3.0);
+  elipse(g, 50, 58, 5, 4, p.ouro);
+  elipse(g, 76, 58, 5, 4, p.ouro);
+  linha(g, 76, 62, 88, 68, p.roupa, 3.0);
 
-  pintarCabecaDetalhada(mat, 63, 42, pal);
+  desenharRostoEFeicoes(g, 63, 42, p);
 
   // Coroa dourada
-  pintarBloco(mat, 54, 28, 18, 4, pal.ouro);
-  pintarTriangulo(mat, [54, 28], [56, 22], [59, 28], pal.ouro);
-  pintarTriangulo(mat, [61, 28], [63, 20], [65, 28], pal.ouro);
-  pintarTriangulo(mat, [67, 28], [70, 22], [72, 28], pal.ouro);
+  bloco(g, 54, 28, 18, 4, p.ouro);
+  poligono(g, [[54, 28], [56, 22], [59, 28]], p.ouro);
+  poligono(g, [[61, 28], [63, 20], [65, 28]], p.ouro);
+  poligono(g, [[67, 28], [70, 22], [72, 28]], p.ouro);
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 30);
-  return mat;
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 30);
+  return g;
 }
 
 // ============================================================================
-// 5. NOEMI - SACERDOTISA (VESTE BRANCA/DOURADA, CABELO AZUL GELO, CAJADO)
+// 5. NOEMI - SACERDOTISA
 // ============================================================================
 
-function construirNoemi() {
-  const mat = criarMatriz128();
-  const pal = {
+function gerarNoemi() {
+  const g = criarGrid128();
+  const p = {
     pele: "#f6c9a6",
     peleSombra: "#d4946e",
+    peleEscuro: "#b57450",
     cab: "#90e0ef",
     cabSombra: "#4895ef",
-    cabSombraFundo: "#2b59c3",
+    cabEscuro: "#2b59c3",
     cabLuz: "#caf0f8",
     olho: "#0077b6",
-    olhoLuz: "#ade8f4",
-    veste: "#edf6f9",
-    vesteSombra: "#a8dadc",
-    vesteLuz: "#ffffff",
+    olhoBrilho: "#ade8f4",
+    roupa: "#edf6f9",
+    roupaSombra: "#a8dadc",
+    roupaLuz: "#ffffff",
     detalhe: "#48cae4",
     ouro: "#ffd166"
   };
 
-  pintarLinha(mat, 95, 22, 87, 116, "#c9ada7", 2.0);
-  pintarElipse(mat, 96, 17, 7, 7, pal.ouro);
-  pintarBloco(mat, 95, 16, 2, 2, "#ffffff");
+  linha(g, 95, 22, 87, 116, "#c9ada7", 2.0);
+  anelElipse(g, 96, 17, 7.2, 7.2, 1.8, p.ouro);
+  bloco(g, 95, 16, 2, 2, "#ffffff");
 
-  pintarTriangulo(mat, [51, 56], [75, 56], [85, 114], pal.vesteSombra);
-  pintarTriangulo(mat, [53, 56], [73, 56], [80, 112], pal.veste);
-  aplicarDithering(mat, 54, 88, 24, 22, pal.vesteSombra, pal.veste, 2);
-  pintarBloco(mat, 52, 74, 23, 4, pal.ouro);
-  pintarBloco(mat, 61, 58, 4, 50, pal.detalhe);
+  poligono(g, [[51, 56], [75, 56], [85, 114], [49, 114]], p.roupaSombra);
+  poligono(g, [[53, 56], [73, 56], [80, 112], [54, 112]], p.roupa);
+  dither(g, 54, 88, 24, 22, p.roupaSombra, p.roupa, 2);
+  bloco(g, 52, 74, 23, 4, p.ouro);
+  bloco(g, 61, 58, 4, 50, p.detalhe);
 
-  pintarLinha(mat, 53, 60, 42, 74, pal.veste, 3.0);
-  pintarElipse(mat, 41, 76, 3.4, 3.4, pal.peleSombra);
-  pintarLinha(mat, 74, 60, 88, 66, pal.veste, 3.0);
-  pintarElipse(mat, 89, 67, 3.4, 3.4, pal.pele);
+  linha(g, 53, 60, 42, 74, p.roupa, 3.0);
+  elipse(g, 41, 76, 3.4, 3.4, p.peleSombra);
+  linha(g, 74, 60, 88, 66, p.roupa, 3.0);
+  elipse(g, 89, 67, 3.4, 3.4, p.pele);
 
-  pintarBloco(mat, 53, 108, 8, 10, "#457b9d");
-  pintarBloco(mat, 67, 108, 9, 10, "#457b9d");
+  bloco(g, 53, 108, 8, 10, "#457b9d");
+  bloco(g, 67, 108, 9, 10, "#457b9d");
 
-  pintarCabecaDetalhada(mat, 63, 42, pal);
+  desenharRostoEFeicoes(g, 63, 42, p);
 
-  pintarLinha(mat, 55, 31, 63, 26, pal.ouro, 1.4);
-  pintarLinha(mat, 63, 26, 71, 31, pal.ouro, 1.4);
-  pintarElipse(mat, 63, 26, 2.0, 2.0, pal.detalhe);
+  linha(g, 55, 31, 63, 26, p.ouro, 1.4);
+  linha(g, 63, 26, 71, 31, p.ouro, 1.4);
+  elipse(g, 63, 26, 2.0, 2.0, p.detalhe);
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 30);
-  return mat;
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 30);
+  return g;
 }
 
 // ============================================================================
-// 6. ZARA - FEITICEIRA DE FOGO (RUBI/ÂMBAR, CHAPÉU PONTUDO, ORBE DE CHAMA)
+// 6. ZARA - FEITICEIRA DE FOGO
 // ============================================================================
 
-function construirZara() {
-  const mat = criarMatriz128();
-  const pal = {
+function gerarZara() {
+  const g = criarGrid128();
+  const p = {
     pele: "#f6c9a6",
     peleSombra: "#d4946e",
+    peleEscuro: "#b57450",
     cab: "#e76f51",
     cabSombra: "#9e3b24",
-    cabSombraFundo: "#5c1d10",
+    cabEscuro: "#5c1d10",
     cabLuz: "#f4a261",
     olho: "#ffba08",
-    olhoLuz: "#fff3b0",
-    veste: "#6a040f",
-    vesteSombra: "#370617",
-    vesteLuz: "#9d0208",
+    olhoBrilho: "#fff3b0",
+    roupa: "#6a040f",
+    roupaSombra: "#370617",
+    roupaLuz: "#9d0208",
     detalhe: "#ff9f1c",
     ouro: "#ffd166"
   };
 
-  pintarLinha(mat, 96, 22, 87, 116, "#3d2214", 2.2);
-  pintarElipse(mat, 97, 17, 7.5, 8.5, pal.detalhe);
-  pintarElipse(mat, 97, 15, 4.5, 5.0, pal.ouro);
-  pintarBloco(mat, 96, 12, 2, 2, "#ffffff");
+  linha(g, 96, 22, 87, 116, "#3d2214", 2.2);
+  elipse(g, 97, 17, 7.5, 8.5, p.detalhe);
+  elipse(g, 97, 15, 4.5, 5.0, p.ouro);
+  bloco(g, 96, 12, 2, 2, "#ffffff");
 
-  pintarTriangulo(mat, [50, 56], [76, 56], [86, 114], pal.vesteSombra);
-  pintarTriangulo(mat, [52, 56], [74, 56], [81, 112], pal.veste);
-  aplicarDithering(mat, 54, 86, 24, 24, pal.vesteSombra, pal.veste, 2);
-  pintarBloco(mat, 52, 74, 22, 4, pal.detalhe);
+  poligono(g, [[50, 56], [76, 56], [86, 114], [48, 114]], p.roupaSombra);
+  poligono(g, [[52, 56], [74, 56], [81, 112], [53, 112]], p.roupa);
+  dither(g, 54, 86, 24, 24, p.roupaSombra, p.roupa, 2);
+  bloco(g, 52, 74, 22, 4, p.detalhe);
 
-  pintarLinha(mat, 53, 60, 42, 74, pal.veste, 3.0);
-  pintarElipse(mat, 41, 76, 3.4, 3.4, pal.peleSombra);
-  pintarLinha(mat, 74, 60, 88, 66, pal.veste, 3.0);
-  pintarElipse(mat, 89, 67, 3.4, 3.4, pal.pele);
+  linha(g, 53, 60, 42, 74, p.roupa, 3.0);
+  elipse(g, 41, 76, 3.4, 3.4, p.peleSombra);
+  linha(g, 74, 60, 88, 66, p.roupa, 3.0);
+  elipse(g, 89, 67, 3.4, 3.4, p.pele);
 
-  pintarBloco(mat, 53, 108, 8, 10, pal.vesteSombra);
-  pintarBloco(mat, 67, 108, 9, 10, pal.vesteSombra);
+  bloco(g, 53, 108, 8, 10, p.roupaSombra);
+  bloco(g, 67, 108, 9, 10, p.roupaSombra);
 
-  pintarCabecaDetalhada(mat, 63, 42, pal);
+  desenharRostoEFeicoes(g, 63, 42, p);
 
-  pintarElipse(mat, 63, 31, 24, 5, pal.detalhe);
-  pintarTriangulo(mat, [48, 29], [66, 8], [77, 29], pal.vesteLuz);
-  pintarBloco(mat, 46, 28, 34, 2, pal.ouro);
+  elipse(g, 63, 31, 24, 5, p.detalhe);
+  poligono(g, [[48, 29], [66, 8], [77, 29]], p.roupaLuz);
+  bloco(g, 46, 28, 34, 2, p.ouro);
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 30);
-  return mat;
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 30);
+  return g;
 }
 
 // ============================================================================
-// INIMIGOS 128x128 (SLIME CELESTE, LOUVA-A-DEUS SOMBRIO, COLOSSO/DRAGÃO)
+// INIMIGOS DETALHADOS 128x128
 // ============================================================================
 
-function construirSlime() {
-  const mat = criarMatriz128();
-  pintarElipse(mat, 64, 86, 34, 26, "#0077b6");
-  pintarElipse(mat, 64, 84, 31, 23, "#00b4d8");
-  aplicarDithering(mat, 36, 92, 56, 14, "#0077b6", "#00b4d8", 2);
-  pintarElipse(mat, 56, 74, 22, 13, "#90e0ef");
-  pintarElipse(mat, 48, 68, 7, 3.5, "#ffffff");
-  pintarBloco(mat, 40, 75, 3, 2, "#ffffff");
+function gerarSlime() {
+  const g = criarGrid128();
+  // Corpo gelatinoso com camadas de luz e dithering na base
+  elipse(g, 64, 86, 34.5, 26.5, "#0077b6");
+  elipse(g, 64, 84, 31.5, 23.5, "#00b4d8");
+  dither(g, 35, 92, 58, 15, "#0077b6", "#00b4d8", 2);
+  elipse(g, 56, 74, 22, 13, "#90e0ef");
 
-  pintarElipse(mat, 52, 88, 3.5, 4.8, "#03045e");
-  pintarElipse(mat, 76, 88, 3.5, 4.8, "#03045e");
-  pintarBloco(mat, 50, 85, 2, 2, "#ffffff");
-  pintarBloco(mat, 74, 85, 2, 2, "#ffffff");
-  pintarLinha(mat, 59, 97, 64, 100, "#03045e", 1.2);
-  pintarLinha(mat, 64, 100, 69, 97, "#03045e", 1.2);
+  // Brilho duplo cristalino
+  elipse(g, 47, 67, 7.5, 3.8, "#ffffff");
+  bloco(g, 39, 75, 3.5, 2.2, "#ffffff");
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 32);
-  return mat;
+  // Olhos brilhantes e boca
+  elipse(g, 52, 88, 3.8, 5.2, "#03045e");
+  elipse(g, 76, 88, 3.8, 5.2, "#03045e");
+  bloco(g, 50, 85, 2.0, 2.2, "#ffffff");
+  bloco(g, 74, 85, 2.0, 2.2, "#ffffff");
+  linha(g, 59, 97, 64, 100, "#03045e", 1.2);
+  linha(g, 64, 100, 69, 97, "#03045e", 1.2);
+
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 32);
+  return g;
 }
 
-function construirLouva() {
-  const mat = criarMatriz128();
-  pintarTriangulo(mat, [54, 116], [64, 68], [76, 116], "#2d6a4f");
-  aplicarDithering(mat, 56, 84, 18, 24, "#1b4332", "#2d6a4f", 2);
+function gerarLouva() {
+  const g = criarGrid128();
+  // Tronco segmentado e garras frontais afiadas
+  poligono(g, [[54, 116], [64, 68], [76, 116]], "#2d6a4f");
+  dither(g, 56, 84, 18, 24, "#1b4332", "#2d6a4f", 2);
+  bloco(g, 59, 82, 10, 2, "#1b4332");
+  bloco(g, 58, 92, 12, 2, "#1b4332");
 
-  pintarLinha(mat, 56, 72, 32, 54, "#52b788", 3.5);
-  pintarTriangulo(mat, [32, 54], [14, 76], [24, 88], "#95d5b2");
-  pintarLinha(mat, 72, 72, 98, 54, "#52b788", 3.5);
-  pintarTriangulo(mat, [98, 54], [116, 76], [106, 88], "#95d5b2");
+  // Garra esquerda
+  linha(g, 56, 72, 32, 54, "#52b788", 3.6);
+  poligono(g, [[32, 54], [14, 76], [24, 88]], "#95d5b2");
 
-  pintarTriangulo(mat, [48, 48], [64, 32], [80, 48], "#40916c");
-  pintarBloco(mat, 54, 48, 20, 14, "#52b788");
-  pintarElipse(mat, 56, 48, 3.5, 3.5, "#ffb703");
-  pintarElipse(mat, 72, 48, 3.5, 3.5, "#ffb703");
-  pintarBloco(mat, 55, 47, 2, 2, "#1b4332");
-  pintarBloco(mat, 71, 47, 2, 2, "#1b4332");
+  // Garra direita
+  linha(g, 72, 72, 98, 54, "#52b788", 3.6);
+  poligono(g, [[98, 54], [116, 76], [106, 88]], "#95d5b2");
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 32);
-  return mat;
+  // Cabeça triangular e olhos âmbar
+  poligono(g, [[48, 48], [64, 32], [80, 48]], "#40916c");
+  bloco(g, 54, 48, 20, 14, "#52b788");
+  elipse(g, 56, 48, 3.8, 3.8, "#ffb703");
+  elipse(g, 72, 48, 3.8, 3.8, "#ffb703");
+  bloco(g, 55, 47, 2, 2, "#1b4332");
+  bloco(g, 71, 47, 2, 2, "#1b4332");
+
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 32);
+  return g;
 }
 
-function construirDragao() {
-  const mat = criarMatriz128();
-  pintarTriangulo(mat, [34, 118], [46, 72], [78, 118], "#7f5539");
-  pintarBloco(mat, 42, 72, 32, 36, "#b08956");
-  aplicarDithering(mat, 42, 88, 32, 18, "#7f5539", "#b08956", 2);
-  pintarBloco(mat, 48, 76, 20, 16, "#ddb892");
+function gerarDragao() {
+  const g = criarGrid128();
+  // Armadura pesada e torso
+  poligono(g, [[34, 118], [46, 72], [78, 118]], "#7f5539");
+  bloco(g, 42, 72, 32, 36, "#b08956");
+  dither(g, 42, 88, 32, 18, "#7f5539", "#b08956", 2);
+  bloco(g, 48, 76, 20, 16, "#ddb892");
 
-  pintarElipse(mat, 56, 42, 13, 12, "#1c2d30");
-  pintarTriangulo(mat, [42, 36], [56, 26], [70, 36], "#2b4147");
-  pintarBloco(mat, 50, 43, 3, 2, "#ff2a2a");
-  pintarBloco(mat, 58, 43, 3, 2, "#ff2a2a");
+  // Cabeça sombria, chifres e olhos vermelhos
+  elipse(g, 56, 42, 13, 12, "#1c2d30");
+  poligono(g, [[42, 36], [56, 26], [70, 36]], "#2b4147");
+  poligono(g, [[44, 30], [38, 18], [49, 28]], "#ffd166");
+  poligono(g, [[68, 30], [74, 18], [63, 28]], "#ffd166");
+  bloco(g, 50, 43, 3.2, 2.2, "#ff2a2a");
+  bloco(g, 58, 43, 3.2, 2.2, "#ff2a2a");
 
-  pintarLinha(mat, 26, 68, 92, 64, "#5c3a21", 2.5);
-  pintarTriangulo(mat, [80, 44], [98, 16], [114, 46], "#c79e65");
-  pintarBloco(mat, 80, 46, 36, 52, "#b08956");
-  aplicarDithering(mat, 82, 72, 32, 24, "#7f5539", "#b08956", 2);
-  pintarElipse(mat, 98, 66, 8, 8, "#14213d");
-  pintarElipse(mat, 98, 66, 5, 5, "#48cae4");
-  pintarBloco(mat, 95, 63, 2, 2, "#ffffff");
+  // Grande martelo/machado rúnico à direita
+  linha(g, 26, 68, 92, 64, "#5c3a21", 2.5);
+  poligono(g, [[80, 44], [98, 16], [114, 46]], "#c79e65");
+  bloco(g, 80, 46, 36, 52, "#b08956");
+  dither(g, 82, 72, 32, 24, "#7f5539", "#b08956", 2);
+  anelElipse(g, 98, 66, 8.2, 8.2, 2.0, "#ffd166");
+  elipse(g, 98, 66, 5.2, 5.2, "#48cae4");
+  bloco(g, 95, 63, 2.2, 2.2, "#ffffff");
 
-  aplicarContornoPixelArt(mat, "#140b18");
-  desenharSombraBase(mat, 64, 121, 35);
-  return mat;
+  contornar(g, "#140b18");
+  sombraChao(g, 64, 121, 35);
+  return g;
 }
 
 // ============================================================================
 // REGISTRO E RENDERIZAÇÃO NO CANVAS 128x128
 // ============================================================================
 
-const GERADORES_SPRITE = {
-  kaguya: construirKaguya,
-  lyra: construirLyra,
-  sylvia: construirSylvia,
-  freya: construirFreya,
-  noemi: construirNoemi,
-  zara: construirZara,
-  slime: construirSlime,
-  louva: construirLouva,
-  dragao: construirDragao
+const GERADORES = {
+  kaguya: gerarKaguya,
+  lyra: gerarLyra,
+  sylvia: gerarSylvia,
+  freya: gerarFreya,
+  noemi: gerarNoemi,
+  zara: gerarZara,
+  slime: gerarSlime,
+  louva: gerarLouva,
+  dragao: gerarDragao
 };
 
-const CACHE_MATRIZES = {};
+const CACHE_SPRITES = {};
 
 function desenharNoCanvas(canvas, chave) {
   if (!canvas) return;
@@ -662,15 +746,15 @@ function desenharNoCanvas(canvas, chave) {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  if (!CACHE_MATRIZES[chave]) {
-    const fn = GERADORES_SPRITE[chave] || construirKaguya;
-    CACHE_MATRIZES[chave] = fn();
+  if (!CACHE_SPRITES[chave]) {
+    const fn = GERADORES[chave] || gerarKaguya;
+    CACHE_SPRITES[chave] = fn();
   }
 
-  const mat = CACHE_MATRIZES[chave];
+  const grid = CACHE_SPRITES[chave];
   for (let y = 0; y < SPRITE_SIZE; y++) {
     for (let x = 0; x < SPRITE_SIZE; x++) {
-      const cor = mat[y][x];
+      const cor = grid[y][x];
       if (cor) {
         ctx.fillStyle = cor;
         ctx.fillRect(x, y, 1, 1);
