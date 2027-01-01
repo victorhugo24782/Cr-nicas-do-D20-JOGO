@@ -66,90 +66,76 @@ function toggleSom() {
 }
 
 // ====== ATRIBUTOS E PERSONAGENS ======
-const LISTA_ATRIBUTOS = ["FOR", "CON", "AGI", "DES", "INT", "FdV", "PER", "SOC"];
-
 const POOL_HEROIS = [
   {
-    id: "kaguya", nome: "Kaguya", raca: "Astral", tipoHeroi: "Arcanista", sexo: "Fem.", idade: 19,
-    busca: "Estrelas Perdidas", comportamento: "Serena", virtudesDefeitos: "Virtude: Clarividência • Defeito: Distração",
-    classe: "Maga Astral", rar: "SR", hpMax: 32,
-    atributos: { FOR: 1, CON: 2, AGI: 3, DES: 2, INT: 5, FdV: 4, PER: 3, SOC: 2 },
+    id: "kaguya", nome: "Kaguya", classe: "Maga Astral", rar: "SR", hpMax: 32,
+    atributos: { FOR: 1, DES: 2, INT: 5, SAB: 3 },
     arvore: [
       { id: "k1", nome: "Bola de Fogo", cd: 8, dmg: 9, tipo: "ataque", atributoDado: "INT", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "k2", nome: "Escudo de Mana", cd: 9, curaD6: 1, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "k2", nome: "Escudo de Mana", cd: 9, curaD6: 1, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
       { id: "k3", nome: "Raio Arcano", cd: 11, dmg: 15, tipo: "ataque", atributoDado: "INT", reqNv: 2, custoSp: 1 },
       { id: "k4", nome: "Nevasca", cd: 13, dmg: 21, tipo: "ataque", atributoDado: "INT", reqNv: 3, custoSp: 1 },
-      { id: "k5", nome: "Bênção Lunar", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 4, custoSp: 2 },
+      { id: "k5", nome: "Bênção Lunar", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
       { id: "k6", nome: "Supernova", cd: 15, dmg: 30, tipo: "ataque", atributoDado: "INT", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "lyra", nome: "Lyra", raca: "Humana", tipoHeroi: "Guardiã", sexo: "Fem.", idade: 22,
-    busca: "Juramento da Luz", comportamento: "Protetora", virtudesDefeitos: "Virtude: Coragem • Defeito: Teimosia",
-    classe: "Paladina", rar: "SSR", hpMax: 44,
-    atributos: { FOR: 4, CON: 4, AGI: 2, DES: 2, INT: 2, FdV: 5, PER: 3, SOC: 4 },
+    id: "lyra", nome: "Lyra", classe: "Paladina", rar: "SSR", hpMax: 44,
+    atributos: { FOR: 4, DES: 2, INT: 2, SAB: 4 },
     arvore: [
       { id: "l1", nome: "Corte Solar", cd: 8, dmg: 10, tipo: "ataque", atributoDado: "FOR", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "l2", nome: "Cura Divina", cd: 9, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "l2", nome: "Cura Divina", cd: 9, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
       { id: "l3", nome: "Lança da Luz", cd: 11, dmg: 17, tipo: "ataque", atributoDado: "FOR", reqNv: 2, custoSp: 1 },
       { id: "l4", nome: "Julgamento", cd: 14, dmg: 25, tipo: "ataque", atributoDado: "FOR", reqNv: 3, custoSp: 1 },
-      { id: "l5", nome: "Égide Real", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 4, custoSp: 2 },
+      { id: "l5", nome: "Égide Real", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
       { id: "l6", nome: "Fúria da Aurora", cd: 15, dmg: 32, tipo: "ataque", atributoDado: "FOR", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "sylvia", nome: "Sylvia", raca: "Elfa", tipoHeroi: "Batedora", sexo: "Fem.", idade: 24,
-    busca: "Trilha das Folhas", comportamento: "Cautelosa", virtudesDefeitos: "Virtude: Precisão • Defeito: Impaciência",
-    classe: "Arqueira", rar: "R", hpMax: 28,
-    atributos: { FOR: 2, CON: 2, AGI: 5, DES: 5, INT: 2, FdV: 3, PER: 4, SOC: 2 },
+    id: "sylvia", nome: "Sylvia", classe: "Arqueira", rar: "R", hpMax: 28,
+    atributos: { FOR: 2, DES: 5, INT: 2, SAB: 3 },
     arvore: [
       { id: "s1", nome: "Flecha Veloz", cd: 7, dmg: 8, tipo: "ataque", atributoDado: "DES", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "s2", nome: "Erva Curativa", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "PER", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "s3", nome: "Chuva de Flechas", cd: 11, dmg: 14, tipo: "ataque", atributoDado: "AGI", reqNv: 2, custoSp: 1 },
+      { id: "s2", nome: "Erva Curativa", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "s3", nome: "Chuva de Flechas", cd: 11, dmg: 14, tipo: "ataque", atributoDado: "DES", reqNv: 2, custoSp: 1 },
       { id: "s4", nome: "Tiro Preciso", cd: 13, dmg: 19, tipo: "ataque", atributoDado: "DES", reqNv: 3, custoSp: 1 },
-      { id: "s5", nome: "Orvalho da Mata", cd: 9, curaD6: 2, tipo: "cura", atributoDado: "PER", reqNv: 4, custoSp: 2 },
+      { id: "s5", nome: "Orvalho da Mata", cd: 9, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
       { id: "s6", nome: "Tempestade Verde", cd: 14, dmg: 27, tipo: "ataque", atributoDado: "DES", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "freya", nome: "Freya", raca: "Nórdica", tipoHeroi: "Vanguarda", sexo: "Fem.", idade: 25,
-    busca: "Glória de Valhala", comportamento: "Impulsiva", virtudesDefeitos: "Virtude: Bravura • Defeito: Orgulho",
-    classe: "Valquíria", rar: "SSR", hpMax: 42,
-    atributos: { FOR: 5, CON: 4, AGI: 4, DES: 3, INT: 1, FdV: 4, PER: 3, SOC: 2 },
+    id: "freya", nome: "Freya", classe: "Valquíria", rar: "SSR", hpMax: 42,
+    atributos: { FOR: 5, DES: 3, INT: 1, SAB: 3 },
     arvore: [
       { id: "f1", nome: "Investida", cd: 8, dmg: 11, tipo: "ataque", atributoDado: "FOR", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "f2", nome: "Brilho Vital", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "f2", nome: "Brilho Vital", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
       { id: "f3", nome: "Fúria Nórdica", cd: 12, dmg: 20, tipo: "ataque", atributoDado: "FOR", reqNv: 2, custoSp: 1 },
-      { id: "f4", nome: "Asas de Guerra", cd: 14, dmg: 26, tipo: "ataque", atributoDado: "AGI", reqNv: 3, custoSp: 1 },
-      { id: "f5", nome: "Vigor de Valhala", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 4, custoSp: 2 },
+      { id: "f4", nome: "Asas de Guerra", cd: 14, dmg: 26, tipo: "ataque", atributoDado: "DES", reqNv: 3, custoSp: 1 },
+      { id: "f5", nome: "Vigor de Valhala", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
       { id: "f6", nome: "Lâmina do Céu", cd: 15, dmg: 33, tipo: "ataque", atributoDado: "FOR", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "noemi", nome: "Noemi", raca: "Humana", tipoHeroi: "Clériga", sexo: "Fem.", idade: 21,
-    busca: "Cura da Névoa", comportamento: "Compassiva", virtudesDefeitos: "Virtude: Empatia • Defeito: Ingenuidade",
-    classe: "Sacerdotisa", rar: "R", hpMax: 30,
-    atributos: { FOR: 1, CON: 3, AGI: 2, DES: 2, INT: 3, FdV: 5, PER: 5, SOC: 4 },
+    id: "noemi", nome: "Noemi", classe: "Sacerdotisa", rar: "R", hpMax: 30,
+    atributos: { FOR: 1, DES: 2, INT: 3, SAB: 5 },
     arvore: [
-      { id: "n1", nome: "Centelha", cd: 8, dmg: 7, tipo: "ataque", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "n2", nome: "Prece Menor", cd: 8, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "n3", nome: "Luz Sagrada", cd: 11, dmg: 13, tipo: "ataque", atributoDado: "FdV", reqNv: 2, custoSp: 1 },
-      { id: "n4", nome: "Milagre", cd: 12, curaD6: 3, tipo: "cura", atributoDado: "FdV", reqNv: 3, custoSp: 1 },
+      { id: "n1", nome: "Centelha", cd: 8, dmg: 7, tipo: "ataque", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "n2", nome: "Prece Menor", cd: 8, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "n3", nome: "Luz Sagrada", cd: 11, dmg: 13, tipo: "ataque", atributoDado: "SAB", reqNv: 2, custoSp: 1 },
+      { id: "n4", nome: "Milagre", cd: 12, curaD6: 3, tipo: "cura", atributoDado: "SAB", reqNv: 3, custoSp: 1 },
       { id: "n5", nome: "Pilar de Fé", cd: 12, dmg: 19, tipo: "ataque", atributoDado: "INT", reqNv: 4, custoSp: 2 },
-      { id: "n6", nome: "Redenção", cd: 11, curaD6: 3, tipo: "cura", atributoDado: "FdV", reqNv: 5, custoSp: 2 }
+      { id: "n6", nome: "Redenção", cd: 11, curaD6: 3, tipo: "cura", atributoDado: "SAB", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "zara", nome: "Zara", raca: "Dracônica", tipoHeroi: "Conjuradora", sexo: "Fem.", idade: 23,
-    busca: "Brasa Ancestral", comportamento: "Ousada", virtudesDefeitos: "Virtude: Determinação • Defeito: Temperamento",
-    classe: "Feiticeira", rar: "SR", hpMax: 31,
-    atributos: { FOR: 2, CON: 3, AGI: 3, DES: 3, INT: 5, FdV: 3, PER: 3, SOC: 3 },
+    id: "zara", nome: "Zara", classe: "Feiticeira", rar: "SR", hpMax: 31,
+    atributos: { FOR: 2, DES: 3, INT: 5, SAB: 2 },
     arvore: [
       { id: "z1", nome: "Chama Negra", cd: 8, dmg: 10, tipo: "ataque", atributoDado: "INT", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "z2", nome: "Sifão de Vida", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "z2", nome: "Sifão de Vida", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
       { id: "z3", nome: "Explosão", cd: 11, dmg: 16, tipo: "ataque", atributoDado: "INT", reqNv: 2, custoSp: 1 },
       { id: "z4", nome: "Meteoro", cd: 14, dmg: 24, tipo: "ataque", atributoDado: "INT", reqNv: 3, custoSp: 1 },
-      { id: "z5", nome: "Brasa Eterna", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 4, custoSp: 2 },
+      { id: "z5", nome: "Brasa Eterna", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
       { id: "z6", nome: "Inferno Astral", cd: 15, dmg: 31, tipo: "ataque", atributoDado: "INT", reqNv: 5, custoSp: 2 }
     ]
   }
@@ -163,15 +149,6 @@ function modAtributo(heroi, attr) {
 function bonusSkill(heroi, skill) {
   const attr = skill.atributoDado || "FOR";
   return modAtributo(heroi, attr) + (heroi.bonusExtra || 0);
-}
-
-function estadoSaudeRotulo(heroi) {
-  const pct = heroi.hp / Math.max(1, heroi.hpMax);
-  if (pct <= 0) return "MORRIBUNDO (-3)";
-  if (pct <= 0.25) return "FERRIDO (-2)";
-  if (pct <= 0.55) return "MACHUCADO (-1)";
-  if (pct < 1) return "ESCORIADO (0)";
-  return "SAUDÁVEL (0)";
 }
 
 function rolarD6(qtd = 1) {
@@ -191,19 +168,11 @@ function instanciarHeroi(base) {
   return {
     id: base.id,
     nome: base.nome,
-    raca: base.raca,
-    tipoHeroi: base.tipoHeroi,
-    sexo: base.sexo,
-    idade: base.idade,
-    busca: base.busca,
-    comportamento: base.comportamento,
-    virtudesDefeitos: base.virtudesDefeitos,
     classe: base.classe,
     rar: base.rar,
     nv: 1,
     xp: 0,
     xpProx: 30,
-    pe: 10,
     sp: 1,
     hpMax: base.hpMax,
     hp: base.hpMax,
@@ -222,7 +191,7 @@ function getSkillsEquipadas(heroi) {
   return lista.length > 0 ? lista : heroi.arvore.slice(0, 2);
 }
 
-// ====== 20 EVENTOS VARIADOS (INCLUINDO TESTES DE DADO COM FICHA) ======
+// ====== 20 EVENTOS VARIADOS ======
 const CATALOGO_EVENTOS = [
   {
     id: "loja_viajante",
@@ -251,13 +220,13 @@ const CATALOGO_EVENTOS = [
     titulo: "Santuário da Aurora",
     desc: "Uma fonte cristalina emana luz suave e restaura o fôlego de quem se aproxima.",
     opcoes: [
-      { texto: "Beber da fonte (Rola D6 + FdV de cura)", acao: (st, done) => {
+      { texto: "Beber da fonte (Rola D6 + SAB de cura)", acao: (st, done) => {
         const h = heroiAtual();
         const d6 = rolarD6(1);
-        const cura = d6.soma + modAtributo(h, "FdV");
+        const cura = d6.soma + modAtributo(h, "SAB");
         rolarD6Animado(d6.rolagens, cura, () => {
           h.hp = Math.min(h.hpMax, h.hp + cura);
-          done(`${h.nome} rolou D6 [${d6.soma}] + FdV e curou ${cura} HP!`);
+          done(`${h.nome} rolou D6 [${d6.soma}] + SAB e curou ${cura} HP!`);
         });
         return null;
       }},
@@ -274,8 +243,6 @@ const CATALOGO_EVENTOS = [
     id: "bau_armadilha",
     titulo: "Baú Trancado com Runas",
     desc: "Um baú reforçado guarda tesouros, mas runas antigas podem disparar se você errar o teste.",
-    atributoTeste: "FOR",
-    cdTeste: 11,
     opcoes: [
       { texto: "Forçar fechadura (D20 + FOR, CD 11)", acao: (st) => {
         const h = heroiAtual();
@@ -307,8 +274,6 @@ const CATALOGO_EVENTOS = [
     id: "fuga_beco",
     titulo: "Atalho Após a Fuga",
     desc: "Ao fugir do combate, você encontrou um desvio estreito com uma escolha rápida.",
-    atributoTeste: "DES",
-    cdTeste: 10,
     opcoes: [
       { texto: "Vasculhar destroços (D20 + DES, CD 10)", acao: (st) => {
         const h = heroiAtual();
@@ -335,13 +300,11 @@ const CATALOGO_EVENTOS = [
     id: "pedra_sabedoria",
     titulo: "Monólito das Estrelas",
     desc: "Símbolos brilhantes gravados na pedra reagem à sua mente.",
-    atributoTeste: "PER",
-    cdTeste: 12,
     opcoes: [
-      { texto: "Tocar o monólito (D20 + PER, CD 12)", acao: () => {
+      { texto: "Tocar o monólito (D20 + SAB, CD 12)", acao: () => {
         const h = heroiAtual();
         const d20 = Math.floor(Math.random() * 20) + 1;
-        const tot = d20 + modAtributo(h, "PER");
+        const tot = d20 + modAtributo(h, "SAB");
         if (tot >= 12 || d20 === 20) {
           h.sp += 1;
           return `Iluminação (${tot})! ${h.nome} ganhou +1 SP!`;
@@ -404,20 +367,16 @@ const CATALOGO_EVENTOS = [
     id: "espiritos_travessos",
     titulo: "Espíritos do Andar",
     desc: "Pequenas luzes flutuantes propõem um jogo rápido de sorte.",
-    atributoTeste: "SOC",
-    cdTeste: 11,
     opcoes: [
-      { texto: "Negociar/apostar 30G (D20 + SOC, CD 11)", acao: (st) => {
+      { texto: "Apostar 30G no D20 (CD 11 para ganhar 75G)", acao: (st) => {
         if (st.ouro < 30) return "Precisa de 30G para apostar.";
         st.ouro -= 30;
-        const h = heroiAtual();
         const d20 = Math.floor(Math.random() * 20) + 1;
-        const tot = d20 + modAtributo(h, "SOC");
-        if (tot >= 11) {
+        if (d20 >= 11) {
           st.ouro += 75;
-          return `Total ${tot} (D20 ${d20})! Você ganhou 75G dos espíritos!`;
+          return `D20 [${d20}]! Você ganhou 75G dos espíritos!`;
         }
-        return `Total ${tot} (D20 ${d20})! Os espíritos riram e ficaram com os 30G.`;
+        return `D20 [${d20}]! Os espíritos riram e ficaram com os 30G.`;
       }},
       { texto: "Recusar a aposta", acao: () => "Os espíritos desapareceram no ar." }
     ]
@@ -426,13 +385,11 @@ const CATALOGO_EVENTOS = [
     id: "ponte_estreita",
     titulo: "Ponte Sobre o Abismo",
     desc: "Tábuas antigas rangem sobre uma fenda profunda.",
-    atributoTeste: "AGI",
-    cdTeste: 10,
     opcoes: [
-      { texto: "Atravessar correndo (D20 + AGI, CD 10)", acao: () => {
+      { texto: "Atravessar correndo (D20 + DES, CD 10)", acao: () => {
         const h = heroiAtual();
         const d20 = Math.floor(Math.random() * 20) + 1;
-        const tot = d20 + modAtributo(h, "AGI");
+        const tot = d20 + modAtributo(h, "DES");
         if (tot >= 10) {
           ganharXp(h, 20);
           return `Atravessou com segurança (${tot})! +20 XP.`;
@@ -457,10 +414,10 @@ const CATALOGO_EVENTOS = [
         h.atributos.INT += 1;
         return `${h.nome} absorveu conhecimento (+1 INT)!`;
       }},
-      { texto: "Ler a prece serena (+1 FdV permanente)", acao: () => {
+      { texto: "Ler a prece serena (+1 SAB permanente)", acao: () => {
         const h = heroiAtual();
-        h.atributos.FdV += 1;
-        return `${h.nome} ganhou força de vontade (+1 FdV)!`;
+        h.atributos.SAB += 1;
+        return `${h.nome} ganhou serenidade (+1 SAB)!`;
       }}
     ]
   },
@@ -486,8 +443,6 @@ const CATALOGO_EVENTOS = [
     id: "espelho_sombras",
     titulo: "Espelho das Sombras",
     desc: "Seu reflexo no espelho sorri por conta própria.",
-    atributoTeste: "INT",
-    cdTeste: 12,
     opcoes: [
       { texto: "Encarar o reflexo (D20 + INT, CD 12)", acao: (st) => {
         const h = heroiAtual();
@@ -559,8 +514,6 @@ const CATALOGO_EVENTOS = [
     id: "armadilha_piso",
     titulo: "Lajota Suspeita",
     desc: "Uma lajota no chão parece afundar levemente.",
-    atributoTeste: "DES",
-    cdTeste: 9,
     opcoes: [
       { texto: "Saltar por cima (D20 + DES, CD 9)", acao: () => {
         const h = heroiAtual();
@@ -603,13 +556,13 @@ const CATALOGO_EVENTOS = [
     titulo: "Cristal Ressonante",
     desc: "Um cristal flutua emitindo um som calmo.",
     opcoes: [
-      { texto: "Sintonizar energia (Rola D6 + FdV de cura)", acao: (st, done) => {
+      { texto: "Sintonizar energia (Rola D6 + SAB de cura)", acao: (st, done) => {
         const h = heroiAtual();
         const d6 = rolarD6(1);
-        const cura = d6.soma + modAtributo(h, "FdV");
+        const cura = d6.soma + modAtributo(h, "SAB");
         rolarD6Animado(d6.rolagens, cura, () => {
           h.hp = Math.min(h.hpMax, h.hp + cura);
-          done(`Cristal ressoou (D6 ${d6.soma} + FdV): +${cura} HP!`);
+          done(`Cristal ressoou (D6 ${d6.soma} + SAB): +${cura} HP!`);
         });
         return null;
       }},
@@ -623,13 +576,11 @@ const CATALOGO_EVENTOS = [
     id: "eco_antigo",
     titulo: "Eco do Calabouço",
     desc: "Uma voz distante parece guiar quem ouve com atenção.",
-    atributoTeste: "PER",
-    cdTeste: 10,
     opcoes: [
-      { texto: "Ouvir o eco (D20 + PER, CD 10)", acao: () => {
+      { texto: "Ouvir o eco (D20 + SAB, CD 10)", acao: () => {
         const h = heroiAtual();
         const d20 = Math.floor(Math.random() * 20) + 1;
-        const tot = d20 + modAtributo(h, "PER");
+        const tot = d20 + modAtributo(h, "SAB");
         if (tot >= 10) {
           ganharXp(h, 28);
           return `Eco claro (${tot})! ${h.nome} ganhou +28 XP.`;
@@ -696,11 +647,11 @@ function renderSpriteSeguro(canvas, chave) {
   ctx.fillRect(36, 36, 56, 68);
 }
 
-// ====== ESTILOS DA FICHA DE RPG E DADO D6 ======
-function garantirEstilosRPG() {
-  if (document.getElementById("estilo-ficha-rpg")) return;
+// ====== DADO D6 AZUL ANIMADO PARA CURA ======
+function garantirEstilosD6() {
+  if (document.getElementById("estilo-d6-cura")) return;
   const style = document.createElement("style");
-  style.id = "estilo-ficha-rpg";
+  style.id = "estilo-d6-cura";
   style.textContent = `
     @keyframes giroD6Cura {
       0% { transform: rotate(0deg) scale(1); }
@@ -712,104 +663,60 @@ function garantirEstilosRPG() {
     .d6-animando {
       animation: giroD6Cura 0.55s ease-in-out infinite;
     }
-    .ficha-rpg-folha {
-      background: linear-gradient(180deg, #f3ead3 0%, #e4d4b0 100%);
-      color: #241911;
-      border: 2px solid #5c3d24;
+    .ficha-personagem {
+      background: linear-gradient(180deg, #251a3b 0%, #171026 100%);
+      border: 1.5px solid #6b529c;
       border-radius: 10px;
       padding: 12px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(92,61,36,0.25);
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      font-family: Georgia, "Times New Roman", serif;
+      gap: 8px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
     }
-    .ficha-rpg-topo {
-      display: grid;
-      grid-template-columns: 78px 1fr;
+    .ficha-cabecalho {
+      display: flex;
       gap: 10px;
       align-items: center;
-      border-bottom: 1.5px solid #6e4a2c;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
       padding-bottom: 8px;
     }
-    .ficha-rpg-cab-grid {
+    .ficha-atributos {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3px 8px;
-      font-size: 11px;
-      line-height: 1.3;
-    }
-    .ficha-rpg-corpo {
-      display: grid;
-      grid-template-columns: 98px 1fr;
-      gap: 9px;
-      align-items: start;
-    }
-    .ficha-rpg-attrs {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .ficha-rpg-attr-linha {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(92, 61, 36, 0.12);
-      border: 1px solid rgba(92, 61, 36, 0.35);
-      border-radius: 4px;
-      padding: 2px 6px;
-      font-size: 11px;
-    }
-    .ficha-rpg-attr-destaque {
-      background: rgba(25, 118, 210, 0.22);
-      border-color: #1565c0;
-      font-weight: bold;
-    }
-    .ficha-rpg-centro {
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-    }
-    .ficha-rpg-pv-box {
-      background: rgba(255,255,255,0.55);
-      border: 1.5px solid #5c3d24;
-      border-radius: 8px;
-      padding: 6px 8px;
       text-align: center;
     }
-    .ficha-rpg-livro {
-      background: rgba(255, 250, 238, 0.72);
-      border: 1px solid #6e4a2c;
+    .ficha-attr-box {
+      background: rgba(10, 7, 18, 0.65);
+      border: 1px solid rgba(144, 224, 239, 0.25);
       border-radius: 6px;
-      padding: 6px 8px;
+      padding: 4px 2px;
       font-size: 11px;
-      line-height: 1.35;
     }
-    .ficha-rpg-btn {
-      background: #3b2616;
-      color: #f8efd8;
-      border: 1px solid #ffd166;
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-weight: bold;
-      cursor: pointer;
-      width: 100%;
+    .ficha-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 11px;
     }
-    .ficha-rpg-btn:hover {
-      background: #543720;
+    .ficha-skill-pill {
+      background: rgba(72, 202, 228, 0.14);
+      border: 1px solid rgba(72, 202, 228, 0.35);
+      color: #caf0f8;
+      border-radius: 999px;
+      padding: 2px 7px;
     }
   `;
   document.head.appendChild(style);
 }
 
-// ====== DADO D6 AZUL ANIMADO PARA CURA ======
 function garantirModalD6() {
-  garantirEstilosRPG();
+  garantirEstilosD6();
   if (document.getElementById("modal-d6-cura")) return;
   const box = document.createElement("div");
   box.id = "modal-d6-cura";
   box.style.cssText = `
-    position:fixed;right:18px;bottom:18px;z-index:9996;
+    position:fixed;right:18px;bottom:18px;z-index:9995;
     background:#131b33;border:2px solid #4cc9f0;border-radius:12px;
     padding:12px 14px;display:none;align-items:center;gap:12px;
     box-shadow:0 10px 28px rgba(0,0,0,0.65);color:#fff;
@@ -860,98 +767,78 @@ function rolarD6Animado(rolagens, totalCura, aoConcluir) {
   }, 65);
 }
 
-// ====== FICHA NO ESTILO PERGAMINHO / LIVRO DE RPG ======
-function criarFichaPergaminho(heroi, opcoes = {}) {
-  garantirEstilosRPG();
-  const folha = document.createElement("div");
-  folha.className = "ficha-rpg-folha";
+// ====== FICHAS COMPLETAS DE PERSONAGEM ======
+function criarElementoFicha(heroi, opcoes = {}) {
+  garantirEstilosD6();
+  const ficha = document.createElement("div");
+  ficha.className = "ficha-personagem";
   if (opcoes.ativo) {
-    folha.style.outline = "2px solid #ffd166";
+    ficha.style.borderColor = "#ffd166";
   }
 
-  const topo = document.createElement("div");
-  topo.className = "ficha-rpg-topo";
+  const cab = document.createElement("div");
+  cab.className = "ficha-cabecalho";
 
   const cv = document.createElement("canvas");
   cv.width = 128;
   cv.height = 128;
-  cv.style.cssText = "width:76px;height:76px;border-radius:8px;background:#1b1329;border:1.5px solid #5c3d24;image-rendering:pixelated;";
+  cv.style.cssText = "width:74px;height:74px;border-radius:8px;background:#100b1a;image-rendering:pixelated;flex-shrink:0;";
   renderSpriteSeguro(cv, heroi.id);
 
-  const cabGrid = document.createElement("div");
-  cabGrid.className = "ficha-rpg-cab-grid";
-  cabGrid.innerHTML = `
-    <div><b>NOME:</b> ${heroi.nome}</div>
-    <div><b>CLASSE:</b> ${heroi.classe}</div>
-    <div><b>RAÇA:</b> ${heroi.raca || "Aventureiro"}</div>
-    <div><b>NÍVEL:</b> ${heroi.nv || 1}</div>
-    <div><b>TIPO:</b> ${heroi.tipoHeroi || heroi.rar}</div>
-    <div><b>XP / PE:</b> ${heroi.xp || 0}/${heroi.xpProx || 30} • ${heroi.pe ?? 10}</div>
-    <div><b>SEXO / ID:</b> ${heroi.sexo || "-"} / ${heroi.idade || "-"}</div>
-    <div><b>COMP.:</b> ${heroi.comportamento || "Firme"}</div>
+  const a = heroi.atributos || { FOR: 1, DES: 1, INT: 1, SAB: 1 };
+  const dadosCab = document.createElement("div");
+  dadosCab.style.flex = "1";
+  dadosCab.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <strong style="font-size:15px;color:#ffd166;">${heroi.nome}</strong>
+      <span class="rar-tag rar-${heroi.rar}">${heroi.rar}</span>
+    </div>
+    <div style="font-size:12px;color:#cfc6e6;">${heroi.classe} • Nv.${heroi.nv || 1}</div>
+    <div style="font-size:12px;color:#72efdd;margin-top:2px;">HP: ${heroi.hp}/${heroi.hpMax} ${heroi.sp !== undefined ? `• SP: ${heroi.sp}` : ""}</div>
   `;
 
-  topo.appendChild(cv);
-  topo.appendChild(cabGrid);
+  cab.appendChild(cv);
+  cab.appendChild(dadosCab);
 
-  const corpo = document.createElement("div");
-  corpo.className = "ficha-rpg-corpo";
-
-  const attrsCol = document.createElement("div");
-  attrsCol.className = "ficha-rpg-attrs";
-  LISTA_ATRIBUTOS.forEach(attr => {
-    const val = (heroi.atributos && heroi.atributos[attr]) || 1;
+  const attrsGrid = document.createElement("div");
+  attrsGrid.className = "ficha-atributos";
+  ["FOR", "DES", "INT", "SAB"].forEach(chave => {
+    const val = a[chave] || 1;
     const mod = Math.max(0, val - 1);
-    const linhaAttr = document.createElement("div");
-    linhaAttr.className = `ficha-rpg-attr-linha ${opcoes.atributoDestaque === attr ? "ficha-rpg-attr-destaque" : ""}`;
-    linhaAttr.innerHTML = `<span>${attr}</span><span><b>${val}</b> <small>(+${mod})</small></span>`;
-    attrsCol.appendChild(linhaAttr);
+    const box = document.createElement("div");
+    box.className = "ficha-attr-box";
+    box.innerHTML = `<div style="color:#b8add4;">${chave}</div><div style="font-size:13px;font-weight:bold;color:#fff;">${val} <span style="color:#90e0ef;font-size:10px;">(+${mod})</span></div>`;
+    attrsGrid.appendChild(box);
   });
 
-  const centro = document.createElement("div");
-  centro.className = "ficha-rpg-centro";
-
-  const pvBox = document.createElement("div");
-  pvBox.className = "ficha-rpg-pv-box";
-  pvBox.innerHTML = `
-    <div style="font-size:10px;font-weight:bold;letter-spacing:0.5px;">ESTADO • ${estadoSaudeRotulo(heroi)}</div>
-    <div style="font-size:14px;font-weight:bold;margin:2px 0;">PV: ${heroi.hp}/${heroi.hpMax}</div>
-    <div style="font-size:10px;opacity:0.85;">BUSCA: ${heroi.busca || "Masmorra"}</div>
-  `;
-
-  const livroBox = document.createElement("div");
-  livroBox.className = "ficha-rpg-livro";
-  const skillsTxt = (heroi.equipadas || heroi.arvore.filter(s => s.inicial).map(s => s.id))
+  const skillsBox = document.createElement("div");
+  skillsBox.className = "ficha-skills";
+  const iniciais = (heroi.equipadas || heroi.arvore.filter(s => s.inicial).map(s => s.id))
     .map(id => heroi.arvore.find(s => s.id === id))
-    .filter(Boolean)
-    .map(s => s.nome)
-    .join(", ");
-  livroBox.innerHTML = `
-    <div><b>PODERES:</b> ${skillsTxt || "Golpe Básico"}</div>
-    <div style="margin-top:3px;"><b>TRAÇOS:</b> ${heroi.virtudesDefeitos || "Virtude: Foco • Defeito: Pressa"}</div>
-  `;
+    .filter(Boolean);
+  iniciais.forEach(sk => {
+    const pill = document.createElement("span");
+    pill.className = "ficha-skill-pill";
+    pill.textContent = sk.tipo === "cura" ? `${sk.nome} (${sk.curaD6 || 1}d6)` : `${sk.nome} (${sk.atributoDado})`;
+    skillsBox.appendChild(pill);
+  });
 
-  centro.appendChild(pvBox);
-  centro.appendChild(livroBox);
-
-  corpo.appendChild(attrsCol);
-  corpo.appendChild(centro);
-
-  folha.appendChild(topo);
-  folha.appendChild(corpo);
+  ficha.appendChild(cab);
+  ficha.appendChild(attrsGrid);
+  ficha.appendChild(skillsBox);
 
   if (opcoes.textoBotao && typeof opcoes.onSelecionar === "function") {
     const btn = document.createElement("button");
-    btn.className = "ficha-rpg-btn";
+    btn.className = "btn";
     btn.textContent = opcoes.textoBotao;
     btn.onclick = opcoes.onSelecionar;
-    folha.appendChild(btn);
+    ficha.appendChild(btn);
   }
 
-  return folha;
+  return ficha;
 }
 
-// ====== MENU INICIAL COM FICHAS ESTILO RPG ======
+// ====== MENU INICIAL COM FICHAS DE PERSONAGEM ======
 function garantirModalSelecao() {
   if (document.getElementById("modal-selecao-inicial")) return;
   const overlay = document.createElement("div");
@@ -961,12 +848,12 @@ function garantirModalSelecao() {
     display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit;
   `;
   overlay.innerHTML = `
-    <div style="background:#181126;border:2px solid #f4c95d;border-radius:10px;max-width:980px;width:100%;padding:20px;color:#fff;max-height:90vh;overflow:auto;">
-      <h2 style="margin:0 0 6px 0;color:#f4c95d;">Fichas de Personagem • Escolha Seu Herói Principal</h2>
+    <div style="background:#181126;border:2px solid #f4c95d;border-radius:10px;max-width:920px;width:100%;padding:20px;color:#fff;max-height:90vh;overflow:auto;">
+      <h2 style="margin:0 0 6px 0;color:#f4c95d;">Ficha Inicial • Escolha Seu Personagem Principal</h2>
       <p style="margin:0 0 14px 0;font-size:13px;color:#cfc6e6;">
-        Cada atributo adiciona bônus nos testes de dado (D20 + modificador) e <b>FdV</b>/<b>PER</b> fortalecem curas com <b>D6</b>.
+        <b>FOR</b> (ataque/fuga), <b>DES</b> (agilidade/fuga), <b>INT</b> (magia/runas), <b>SAB</b> (cura D6/percepção).
       </p>
-      <div id="grid-selecao-inicial" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:14px;"></div>
+      <div id="grid-selecao-inicial" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;"></div>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -979,7 +866,7 @@ function abrirSelecaoInicial() {
   grid.innerHTML = "";
 
   POOL_HEROIS.forEach((base, i) => {
-    const ficha = criarFichaPergaminho(base, {
+    const ficha = criarElementoFicha(base, {
       textoBotao: `Escolher ${base.nome}`,
       onSelecionar: () => iniciarComPersonagem(i)
     });
@@ -1007,7 +894,7 @@ function iniciarComPersonagem(indiceBase) {
   log(`${principal.nome} entrou na masmorra! Escolha uma habilidade para rolar o D20.`);
 }
 
-// ====== SISTEMA DE EVENTOS (COM FICHA QUANDO HÁ TESTE DE DADO) ======
+// ====== SISTEMA DE EVENTOS (QUANTIDADE VARIÁVEL: 0 A 2) ======
 function sortearEventosParaTransicao(forcado = false) {
   let qtd = 0;
   if (forcado) {
@@ -1028,18 +915,15 @@ function garantirModalEvento() {
   const overlay = document.createElement("div");
   overlay.id = "modal-evento-dinamico";
   overlay.style.cssText = `
-    position:fixed;inset:0;background:rgba(8,5,16,0.86);z-index:9990;
+    position:fixed;inset:0;background:rgba(8,5,16,0.85);z-index:9990;
     display:none;align-items:center;justify-content:center;padding:16px;
   `;
   overlay.innerHTML = `
-    <div style="background:#181126;border:2px solid #48cae4;border-radius:10px;max-width:780px;width:100%;padding:20px;color:#fff;max-height:90vh;overflow:auto;">
+    <div style="background:#181126;border:2px solid #48cae4;border-radius:10px;max-width:480px;width:100%;padding:20px;color:#fff;">
       <div id="evento-contador" style="font-size:11px;color:#90e0ef;margin-bottom:4px;"></div>
       <h3 id="evento-titulo" style="margin:0 0 8px 0;color:#ffd166;"></h3>
       <p id="evento-desc" style="margin:0 0 14px 0;font-size:13px;color:#dcd4f0;line-height:1.45;"></p>
-      <div id="evento-corpo-grid" style="display:grid;grid-template-columns:1fr;gap:14px;">
-        <div id="evento-ficha-slot"></div>
-        <div id="evento-opcoes" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
+      <div id="evento-opcoes" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -1053,28 +937,13 @@ function processarProximoEventoOuInimigo() {
     const contador = document.getElementById("evento-contador");
     const titulo = document.getElementById("evento-titulo");
     const desc = document.getElementById("evento-desc");
-    const corpoGrid = document.getElementById("evento-corpo-grid");
-    const fichaSlot = document.getElementById("evento-ficha-slot");
     const opcoesBox = document.getElementById("evento-opcoes");
 
     const restantes = estado.filaEventos.length;
     contador.textContent = restantes > 0 ? `EVENTO • Mais ${restantes} após este` : "EVENTO • Último antes da batalha";
     titulo.textContent = ev.titulo;
     desc.textContent = ev.desc;
-    fichaSlot.innerHTML = "";
     opcoesBox.innerHTML = "";
-
-    const precisaTesteDado = Boolean(ev.atributoTeste) || ev.opcoes.some(o => o.texto.includes("D20") || o.texto.includes("D6"));
-    if (precisaTesteDado && heroiAtual()) {
-      corpoGrid.style.gridTemplateColumns = "repeat(auto-fit, minmax(280px, 1fr))";
-      const ficha = criarFichaPergaminho(heroiAtual(), {
-        ativo: true,
-        atributoDestaque: ev.atributoTeste || "FdV"
-      });
-      fichaSlot.appendChild(ficha);
-    } else {
-      corpoGrid.style.gridTemplateColumns = "1fr";
-    }
 
     ev.opcoes.forEach(op => {
       const btn = document.createElement("button");
@@ -1250,10 +1119,10 @@ function usarSkill(i) {
       if (s.tipo === "cura") {
         const qtdDados = (s.curaD6 || 1) * (d === 20 ? 2 : 1);
         const d6 = rolarD6(qtdDados);
-        const val = d6.soma + modAtributo(h, s.atributoDado || "FdV") + (h.bonusExtra || 0);
+        const val = d6.soma + modAtributo(h, "SAB") + (h.bonusExtra || 0);
         rolarD6Animado(d6.rolagens, val, () => {
           h.hp = Math.min(h.hpMax, h.hp + val);
-          log(`${h.nome} usou ${s.nome} (D6: ${d6.rolagens.join("+")} + ${s.atributoDado || "FdV"}) e curou ${val} HP!`);
+          log(`${h.nome} usou ${s.nome} (D6: ${d6.rolagens.join("+")} + SAB) e curou ${val} HP!`);
           finalizarAposTurnoHeroi(h);
         });
         return;
@@ -1276,7 +1145,7 @@ function usarSkill(i) {
 function tentarFugir() {
   if (!estado.turno || !estado.jogoIniciado) return;
   const h = heroiAtual();
-  const bonusFuga = Math.max(modAtributo(h, "DES"), modAtributo(h, "AGI"), modAtributo(h, "FOR")) + (h.bonusExtra || 0);
+  const bonusFuga = Math.max(modAtributo(h, "DES"), modAtributo(h, "FOR")) + (h.bonusExtra || 0);
   const d = Math.floor(Math.random() * 20) + 1;
   const tot = d + bonusFuga;
   estado.turno = false;
@@ -1339,7 +1208,7 @@ function abrirArvore() {
   const lista = document.getElementById("arvore-lista");
   document.getElementById("arvore-titulo").textContent = `Árvore de Habilidades • ${h.nome}`;
   document.getElementById("arvore-sub").textContent =
-    `NV. ${h.nv} • SP: ${h.sp} • FOR ${h.atributos.FOR} / DES ${h.atributos.DES} / INT ${h.atributos.INT} / FdV ${h.atributos.FdV}`;
+    `NV. ${h.nv} • SP: ${h.sp} • FOR ${h.atributos.FOR} / DES ${h.atributos.DES} / INT ${h.atributos.INT} / SAB ${h.atributos.SAB}`;
   lista.innerHTML = "";
 
   h.arvore.forEach(sk => {
@@ -1350,7 +1219,7 @@ function abrirArvore() {
     const card = document.createElement("div");
     card.className = `node-card ${equip ? "equipada" : desbloq ? "desbloqueada" : "bloqueada"}`;
 
-    const poderTxt = sk.tipo === "cura" ? `CURA ${sk.curaD6 || 1}d6 + ${sk.atributoDado || "FdV"}` : `DANO ${sk.dmg} + ${sk.atributoDado}`;
+    const poderTxt = sk.tipo === "cura" ? `CURA ${sk.curaD6 || 1}d6 + SAB` : `DANO ${sk.dmg} + ${sk.atributoDado}`;
     const statusTxt = !desbloq
       ? `Req: Nv.${sk.reqNv} &bull; Custo: ${sk.custoSp} SP`
       : equip
@@ -1433,7 +1302,7 @@ function invocar(qtd) {
     if (rar === "SSR") temSSR = true;
     estado.equipe.push(novoHeroi);
 
-    const ficha = criarFichaPergaminho(novoHeroi);
+    const ficha = criarElementoFicha(novoHeroi);
     box.appendChild(ficha);
   }
 
@@ -1445,7 +1314,7 @@ function abrirEquipe() {
   const lista = document.getElementById("lista-equipe");
   lista.innerHTML = "";
   estado.equipe.forEach((p, i) => {
-    const ficha = criarFichaPergaminho(p, {
+    const ficha = criarElementoFicha(p, {
       ativo: i === estado.idx,
       textoBotao: i === estado.idx ? "Em Campo" : "Colocar em Campo",
       onSelecionar: () => {
@@ -1473,7 +1342,7 @@ function atualizarUI() {
   renderSpriteSeguro(document.getElementById("canvas-heroi"), h.id);
   document.getElementById("heroi-nome").textContent = `${h.nome} • ${h.classe}`;
   document.getElementById("heroi-lvl-xp").textContent =
-    `NV. ${h.nv} • XP ${h.xp}/${h.xpProx} • FOR ${h.atributos.FOR} DES ${h.atributos.DES} INT ${h.atributos.INT} FdV ${h.atributos.FdV}`;
+    `NV. ${h.nv} • XP ${h.xp}/${h.xpProx} • FOR ${h.atributos.FOR} DES ${h.atributos.DES} INT ${h.atributos.INT} SAB ${h.atributos.SAB}`;
   const hr = document.getElementById("heroi-rar");
   hr.textContent = h.rar;
   hr.className = `rar-tag rar-${h.rar}`;
@@ -1498,7 +1367,7 @@ function atualizarUI() {
       b.disabled = !estado.turno;
       b.onclick = () => usarSkill(i);
       const bns = bonusSkill(h, s);
-      const eff = s.tipo === "cura" ? `CURA ${s.curaD6 || 1}d6 + ${s.atributoDado || "FdV"}` : `DANO ${s.dmg} + ${s.atributoDado}`;
+      const eff = s.tipo === "cura" ? `CURA ${s.curaD6 || 1}d6 + SAB` : `DANO ${s.dmg} + ${s.atributoDado}`;
       b.innerHTML = `<div>${s.nome}<small>${eff} • Bônus +${bns}</small></div><span class="skill-badge">CD ${s.cd}</span>`;
       grid.appendChild(b);
     });
