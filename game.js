@@ -65,75 +65,106 @@ function toggleSom() {
   if (btn) btn.textContent = somAtivo ? "Som: ON" : "Som: OFF";
 }
 
-// ====== CATÁLOGO DE PERSONAGENS (ÁRVORE DE 6 HABILIDADES POR HERÓI) ======
+// ====== ATRIBUTOS E PERSONAGENS ======
+// FOR: bônus em D20 de ataque físico/fuga e dano
+// DES: bônus em D20 de agilidade/fuga e precisão
+// INT: bônus em D20 mágico e testes de evento/arcano
+// SAB: bônus em D20 de percepção/eventos e D6 de cura
 const POOL_HEROIS = [
   {
-    id: "kaguya", nome: "Kaguya", classe: "Maga Astral", rar: "SR", hpMax: 32, bonus: 3,
+    id: "kaguya", nome: "Kaguya", classe: "Maga Astral", rar: "SR", hpMax: 32,
+    atributos: { FOR: 1, DES: 2, INT: 5, SAB: 3 },
     arvore: [
-      { id: "k1", nome: "Bola de Fogo", cd: 8, dmg: 9, tipo: "ataque", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "k2", nome: "Escudo de Mana", cd: 9, cura: 10, tipo: "cura", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "k3", nome: "Raio Arcano", cd: 11, dmg: 15, tipo: "ataque", reqNv: 2, custoSp: 1 },
-      { id: "k4", nome: "Nevasca", cd: 13, dmg: 21, tipo: "ataque", reqNv: 3, custoSp: 1 },
-      { id: "k5", nome: "Bênção Lunar", cd: 10, cura: 16, tipo: "cura", reqNv: 4, custoSp: 2 },
-      { id: "k6", nome: "Supernova", cd: 15, dmg: 30, tipo: "ataque", reqNv: 5, custoSp: 2 }
+      { id: "k1", nome: "Bola de Fogo", cd: 8, dmg: 9, tipo: "ataque", atributoDado: "INT", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "k2", nome: "Escudo de Mana", cd: 9, curaD6: 1, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "k3", nome: "Raio Arcano", cd: 11, dmg: 15, tipo: "ataque", atributoDado: "INT", reqNv: 2, custoSp: 1 },
+      { id: "k4", nome: "Nevasca", cd: 13, dmg: 21, tipo: "ataque", atributoDado: "INT", reqNv: 3, custoSp: 1 },
+      { id: "k5", nome: "Bênção Lunar", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
+      { id: "k6", nome: "Supernova", cd: 15, dmg: 30, tipo: "ataque", atributoDado: "INT", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "lyra", nome: "Lyra", classe: "Paladina", rar: "SSR", hpMax: 44, bonus: 4,
+    id: "lyra", nome: "Lyra", classe: "Paladina", rar: "SSR", hpMax: 44,
+    atributos: { FOR: 4, DES: 2, INT: 2, SAB: 4 },
     arvore: [
-      { id: "l1", nome: "Corte Solar", cd: 8, dmg: 10, tipo: "ataque", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "l2", nome: "Cura Divina", cd: 9, cura: 13, tipo: "cura", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "l3", nome: "Lança da Luz", cd: 11, dmg: 17, tipo: "ataque", reqNv: 2, custoSp: 1 },
-      { id: "l4", nome: "Julgamento", cd: 14, dmg: 25, tipo: "ataque", reqNv: 3, custoSp: 1 },
-      { id: "l5", nome: "Égide Real", cd: 10, cura: 19, tipo: "cura", reqNv: 4, custoSp: 2 },
-      { id: "l6", nome: "Fúria da Aurora", cd: 15, dmg: 32, tipo: "ataque", reqNv: 5, custoSp: 2 }
+      { id: "l1", nome: "Corte Solar", cd: 8, dmg: 10, tipo: "ataque", atributoDado: "FOR", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "l2", nome: "Cura Divina", cd: 9, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "l3", nome: "Lança da Luz", cd: 11, dmg: 17, tipo: "ataque", atributoDado: "FOR", reqNv: 2, custoSp: 1 },
+      { id: "l4", nome: "Julgamento", cd: 14, dmg: 25, tipo: "ataque", atributoDado: "FOR", reqNv: 3, custoSp: 1 },
+      { id: "l5", nome: "Égide Real", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
+      { id: "l6", nome: "Fúria da Aurora", cd: 15, dmg: 32, tipo: "ataque", atributoDado: "FOR", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "sylvia", nome: "Sylvia", classe: "Arqueira", rar: "R", hpMax: 28, bonus: 3,
+    id: "sylvia", nome: "Sylvia", classe: "Arqueira", rar: "R", hpMax: 28,
+    atributos: { FOR: 2, DES: 5, INT: 2, SAB: 3 },
     arvore: [
-      { id: "s1", nome: "Flecha Veloz", cd: 7, dmg: 8, tipo: "ataque", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "s2", nome: "Erva Curativa", cd: 10, cura: 9, tipo: "cura", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "s3", nome: "Chuva de Flechas", cd: 11, dmg: 14, tipo: "ataque", reqNv: 2, custoSp: 1 },
-      { id: "s4", nome: "Tiro Preciso", cd: 13, dmg: 19, tipo: "ataque", reqNv: 3, custoSp: 1 },
-      { id: "s5", nome: "Orvalho da Mata", cd: 9, cura: 15, tipo: "cura", reqNv: 4, custoSp: 2 },
-      { id: "s6", nome: "Tempestade Verde", cd: 14, dmg: 27, tipo: "ataque", reqNv: 5, custoSp: 2 }
+      { id: "s1", nome: "Flecha Veloz", cd: 7, dmg: 8, tipo: "ataque", atributoDado: "DES", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "s2", nome: "Erva Curativa", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "s3", nome: "Chuva de Flechas", cd: 11, dmg: 14, tipo: "ataque", atributoDado: "DES", reqNv: 2, custoSp: 1 },
+      { id: "s4", nome: "Tiro Preciso", cd: 13, dmg: 19, tipo: "ataque", atributoDado: "DES", reqNv: 3, custoSp: 1 },
+      { id: "s5", nome: "Orvalho da Mata", cd: 9, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
+      { id: "s6", nome: "Tempestade Verde", cd: 14, dmg: 27, tipo: "ataque", atributoDado: "DES", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "freya", nome: "Freya", classe: "Valquíria", rar: "SSR", hpMax: 42, bonus: 4,
+    id: "freya", nome: "Freya", classe: "Valquíria", rar: "SSR", hpMax: 42,
+    atributos: { FOR: 5, DES: 3, INT: 1, SAB: 3 },
     arvore: [
-      { id: "f1", nome: "Investida", cd: 8, dmg: 11, tipo: "ataque", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "f2", nome: "Brilho Vital", cd: 10, cura: 11, tipo: "cura", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "f3", nome: "Fúria Nórdica", cd: 12, dmg: 20, tipo: "ataque", reqNv: 2, custoSp: 1 },
-      { id: "f4", nome: "Asas de Guerra", cd: 14, dmg: 26, tipo: "ataque", reqNv: 3, custoSp: 1 },
-      { id: "f5", nome: "Vigor de Valhala", cd: 10, cura: 18, tipo: "cura", reqNv: 4, custoSp: 2 },
-      { id: "f6", nome: "Lâmina do Céu", cd: 15, dmg: 33, tipo: "ataque", reqNv: 5, custoSp: 2 }
+      { id: "f1", nome: "Investida", cd: 8, dmg: 11, tipo: "ataque", atributoDado: "FOR", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "f2", nome: "Brilho Vital", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "f3", nome: "Fúria Nórdica", cd: 12, dmg: 20, tipo: "ataque", atributoDado: "FOR", reqNv: 2, custoSp: 1 },
+      { id: "f4", nome: "Asas de Guerra", cd: 14, dmg: 26, tipo: "ataque", atributoDado: "DES", reqNv: 3, custoSp: 1 },
+      { id: "f5", nome: "Vigor de Valhala", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
+      { id: "f6", nome: "Lâmina do Céu", cd: 15, dmg: 33, tipo: "ataque", atributoDado: "FOR", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "noemi", nome: "Noemi", classe: "Sacerdotisa", rar: "R", hpMax: 30, bonus: 2,
+    id: "noemi", nome: "Noemi", classe: "Sacerdotisa", rar: "R", hpMax: 30,
+    atributos: { FOR: 1, DES: 2, INT: 3, SAB: 5 },
     arvore: [
-      { id: "n1", nome: "Centelha", cd: 8, dmg: 7, tipo: "ataque", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "n2", nome: "Prece Menor", cd: 8, cura: 11, tipo: "cura", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "n3", nome: "Luz Sagrada", cd: 11, dmg: 13, tipo: "ataque", reqNv: 2, custoSp: 1 },
-      { id: "n4", nome: "Milagre", cd: 12, cura: 20, tipo: "cura", reqNv: 3, custoSp: 1 },
-      { id: "n5", nome: "Pilar de Fé", cd: 12, dmg: 19, tipo: "ataque", reqNv: 4, custoSp: 2 },
-      { id: "n6", nome: "Redenção", cd: 11, cura: 28, tipo: "cura", reqNv: 5, custoSp: 2 }
+      { id: "n1", nome: "Centelha", cd: 8, dmg: 7, tipo: "ataque", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "n2", nome: "Prece Menor", cd: 8, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "n3", nome: "Luz Sagrada", cd: 11, dmg: 13, tipo: "ataque", atributoDado: "SAB", reqNv: 2, custoSp: 1 },
+      { id: "n4", nome: "Milagre", cd: 12, curaD6: 3, tipo: "cura", atributoDado: "SAB", reqNv: 3, custoSp: 1 },
+      { id: "n5", nome: "Pilar de Fé", cd: 12, dmg: 19, tipo: "ataque", atributoDado: "INT", reqNv: 4, custoSp: 2 },
+      { id: "n6", nome: "Redenção", cd: 11, curaD6: 3, tipo: "cura", atributoDado: "SAB", reqNv: 5, custoSp: 2 }
     ]
   },
   {
-    id: "zara", nome: "Zara", classe: "Feiticeira", rar: "SR", hpMax: 31, bonus: 3,
+    id: "zara", nome: "Zara", classe: "Feiticeira", rar: "SR", hpMax: 31,
+    atributos: { FOR: 2, DES: 3, INT: 5, SAB: 2 },
     arvore: [
-      { id: "z1", nome: "Chama Negra", cd: 8, dmg: 10, tipo: "ataque", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "z2", nome: "Sifão de Vida", cd: 10, cura: 10, tipo: "cura", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "z3", nome: "Explosão", cd: 11, dmg: 16, tipo: "ataque", reqNv: 2, custoSp: 1 },
-      { id: "z4", nome: "Meteoro", cd: 14, dmg: 24, tipo: "ataque", reqNv: 3, custoSp: 1 },
-      { id: "z5", nome: "Brasa Eterna", cd: 10, cura: 16, tipo: "cura", reqNv: 4, custoSp: 2 },
-      { id: "z6", nome: "Inferno Astral", cd: 15, dmg: 31, tipo: "ataque", reqNv: 5, custoSp: 2 }
+      { id: "z1", nome: "Chama Negra", cd: 8, dmg: 10, tipo: "ataque", atributoDado: "INT", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "z2", nome: "Sifão de Vida", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "SAB", reqNv: 1, custoSp: 0, inicial: true },
+      { id: "z3", nome: "Explosão", cd: 11, dmg: 16, tipo: "ataque", atributoDado: "INT", reqNv: 2, custoSp: 1 },
+      { id: "z4", nome: "Meteoro", cd: 14, dmg: 24, tipo: "ataque", atributoDado: "INT", reqNv: 3, custoSp: 1 },
+      { id: "z5", nome: "Brasa Eterna", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "SAB", reqNv: 4, custoSp: 2 },
+      { id: "z6", nome: "Inferno Astral", cd: 15, dmg: 31, tipo: "ataque", atributoDado: "INT", reqNv: 5, custoSp: 2 }
     ]
   }
 ];
+
+function modAtributo(heroi, attr) {
+  const val = (heroi.atributos && heroi.atributos[attr]) || 1;
+  return Math.max(0, val - 1);
+}
+
+function bonusSkill(heroi, skill) {
+  const attr = skill.atributoDado || "FOR";
+  return modAtributo(heroi, attr) + (heroi.bonusExtra || 0);
+}
+
+function rolarD6(qtd = 1) {
+  const rolagens = [];
+  let soma = 0;
+  for (let i = 0; i < qtd; i++) {
+    const r = Math.floor(Math.random() * 6) + 1;
+    rolagens.push(r);
+    soma += r;
+  }
+  return { soma, rolagens };
+}
 
 function instanciarHeroi(base) {
   const desbloqueadas = base.arvore.filter(s => s.inicial).map(s => s.id);
@@ -149,7 +180,8 @@ function instanciarHeroi(base) {
     sp: 1,
     hpMax: base.hpMax,
     hp: base.hpMax,
-    bonus: base.bonus,
+    atributos: { ...base.atributos },
+    bonusExtra: 0,
     arvore: base.arvore.map(s => ({ ...s })),
     desbloqueadas,
     equipadas
@@ -160,9 +192,410 @@ function getSkillsEquipadas(heroi) {
   const lista = heroi.equipadas
     .map(idSkill => heroi.arvore.find(s => s.id === idSkill))
     .filter(Boolean);
-  if (lista.length > 0) return lista;
-  return heroi.arvore.slice(0, 2);
+  return lista.length > 0 ? lista : heroi.arvore.slice(0, 2);
 }
+
+// ====== 20 EVENTOS VARIADOS ======
+const CATALOGO_EVENTOS = [
+  {
+    id: "loja_viajante",
+    titulo: "Loja do Viajante",
+    desc: "Um mercador ambulante acende uma lanterna no corredor. Ele vende suprimentos para a sua jornada.",
+    opcoes: [
+      { texto: "Poção de Vida (+15 HP • 45G)", acao: (st) => {
+        if (st.ouro < 45) return "Ouro insuficiente (precisa de 45G).";
+        st.ouro -= 45;
+        const h = heroiAtual();
+        h.hp = Math.min(h.hpMax, h.hp + 15);
+        return `${h.nome} recuperou 15 HP!`;
+      }},
+      { texto: "Amuleto de Sorte (+1 Bônus Dados • 70G)", acao: (st) => {
+        if (st.ouro < 70) return "Ouro insuficiente (precisa de 70G).";
+        st.ouro -= 70;
+        const h = heroiAtual();
+        h.bonusExtra = (h.bonusExtra || 0) + 1;
+        return `${h.nome} ganhou +1 de bônus permanente nos dados!`;
+      }},
+      { texto: "Apenas agradecer e seguir", acao: () => "Você seguiu viagem sem gastar ouro." }
+    ]
+  },
+  {
+    id: "santuario_cura",
+    titulo: "Santuário da Aurora",
+    desc: "Uma fonte cristalina emana luz suave e restaura o fôlego de quem se aproxima.",
+    opcoes: [
+      { texto: "Beber da fonte (Rola 1d6 + SAB de cura)", acao: (st) => {
+        const h = heroiAtual();
+        const d6 = rolarD6(1);
+        const cura = d6.soma + modAtributo(h, "SAB");
+        h.hp = Math.min(h.hpMax, h.hp + cura);
+        return `${h.nome} rolou D6 [${d6.soma}] + SAB e curou ${cura} HP!`;
+      }},
+      { texto: "Deixar 20G de oferenda (+25 XP)", acao: (st) => {
+        if (st.ouro < 20) return "Sem 20G para oferenda.";
+        st.ouro -= 20;
+        const h = heroiAtual();
+        ganharXp(h, 25);
+        return `${h.nome} recebeu +25 XP da bênção do santuário!`;
+      }}
+    ]
+  },
+  {
+    id: "bau_armadilha",
+    titulo: "Baú Trancado com Runas",
+    desc: "Um baú reforçado guarda tesouros, mas runas antigas podem disparar se você errar o teste.",
+    opcoes: [
+      { texto: "Forçar fechadura (D20 + FOR, CD 11)", acao: (st) => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "FOR") + (h.bonusExtra || 0);
+        if (d20 === 20 || (d20 !== 1 && tot >= 11)) {
+          st.ouro += 75;
+          return `Sucesso (${tot} vs CD 11)! Você abriu o baú e achou +75G!`;
+        }
+        h.hp = Math.max(1, h.hp - 6);
+        return `Falhou (${tot} vs CD 11)! Uma agulha venenosa causou 6 de dano.`;
+      }},
+      { texto: "Decifrar runas (D20 + INT, CD 11)", acao: (st) => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "INT") + (h.bonusExtra || 0);
+        if (d20 === 20 || (d20 !== 1 && tot >= 11)) {
+          ganharXp(h, 30);
+          st.ouro += 40;
+          return `Runas desativadas (${tot})! +40G e +30 XP para ${h.nome}!`;
+        }
+        h.hp = Math.max(1, h.hp - 5);
+        return `A runa estalou (${tot}) e causou 5 de dano.`;
+      }},
+      { texto: "Ignorar o baú", acao: () => "Você passou direto pelo baú." }
+    ]
+  },
+  {
+    id: "fuga_beco",
+    titulo: "Atalho Após a Fuga",
+    desc: "Ao fugir do combate, você encontrou um desvio estreito com uma escolha rápida.",
+    opcoes: [
+      { texto: " vasculhar destroços (D20 + DES, CD 10)", acao: (st) => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "DES");
+        if (tot >= 10 || d20 === 20) {
+          st.ouro += 50;
+          return `Ágil (${tot})! Você pegou +50G no atalho.`;
+        }
+        return `Nada encontrado (${tot}) antes de sair do atalho.`;
+      }},
+      { texto: "Recuperar fôlego (Cura 1d6 HP)", acao: () => {
+        const h = heroiAtual();
+        const d6 = rolarD6(1);
+        h.hp = Math.min(h.hpMax, h.hp + d6.soma);
+        return `${h.nome} descansou no atalho e recuperou ${d6.soma} HP (D6: ${d6.soma}).`;
+      }}
+    ]
+  },
+  {
+    id: "pedra_sabedoria",
+    titulo: "Monólito das Estrelas",
+    desc: "Símbolos brilhantes gravados na pedra reagem à sua mente.",
+    opcoes: [
+      { texto: "Tocar o monólito (D20 + SAB, CD 12)", acao: (st) => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "SAB");
+        if (tot >= 12 || d20 === 20) {
+          h.sp += 1;
+          return `Iluminação (${tot})! ${h.nome} ganhou +1 SP!`;
+        }
+        ganharXp(h, 15);
+        return `A pedra vibrou (${tot}) e concedeu +15 XP.`;
+      }},
+      { texto: "Seguir em frente", acao: () => "Você deixou o monólito para trás." }
+    ]
+  },
+  {
+    id: "ferreiro_errante",
+    titulo: "Bigorna Abandonada",
+    desc: "Há uma forja ainda morna ao lado do caminho.",
+    opcoes: [
+      { texto: "Afiar arma (35G -> +1 FOR permanente)", acao: (st) => {
+        if (st.ouro < 35) return "Ouro insuficiente (precisa de 35G).";
+        st.ouro -= 35;
+        const h = heroiAtual();
+        h.atributos.FOR += 1;
+        return `${h.nome} aumentou FOR para ${h.atributos.FOR}!`;
+      }},
+      { texto: "Ajustar passos (35G -> +1 DES permanente)", acao: (st) => {
+        if (st.ouro < 35) return "Ouro insuficiente (precisa de 35G).";
+        st.ouro -= 35;
+        const h = heroiAtual();
+        h.atributos.DES += 1;
+        return `${h.nome} aumentou DES para ${h.atributos.DES}!`;
+      }},
+      { texto: "Não mexer na forja", acao: () => "Você seguiu em frente." }
+    ]
+  },
+  {
+    id: "cogumelo_brilhante",
+    titulo: "Bosque de Cogumelos",
+    desc: "Cogumelos azulados crescem em círculo no chão úmido.",
+    opcoes: [
+      { texto: "Comer um cogumelo (Rola 1d6: 1-2 dano, 3-6 cura)", acao: () => {
+        const h = heroiAtual();
+        const d6 = rolarD6(1);
+        if (d6.soma <= 2) {
+          h.hp = Math.max(1, h.hp - 5);
+          return `D6 [${d6.soma}]: O cogumelo era amargo! -5 HP.`;
+        }
+        const cura = d6.soma * 2;
+        h.hp = Math.min(h.hpMax, h.hp + cura);
+        return `D6 [${d6.soma}]: Delicioso! ${h.nome} recuperou ${cura} HP!`;
+      }},
+      { texto: "Colher esporos (Ganha +30G)", acao: (st) => {
+        st.ouro += 30;
+        return "Você colheu esporos raros e vendeu por +30G!";
+      }}
+    ]
+  },
+  {
+    id: "espiritos_travessos",
+    titulo: "Espíritos do Andar",
+    desc: "Pequenas luzes flutuantes propõem um jogo rápido de sorte.",
+    opcoes: [
+      { texto: "Apostar 30G no D20 (CD 11 para ganhar 75G)", acao: (st) => {
+        if (st.ouro < 30) return "Precisa de 30G para apostar.";
+        st.ouro -= 30;
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        if (d20 >= 11) {
+          st.ouro += 75;
+          return `D20 [${d20}]! Você ganhou 75G dos espíritos!`;
+        }
+        return `D20 [${d20}]! Os espíritos riram e ficaram com os 30G.`;
+      }},
+      { texto: "Recusar a aposta", acao: () => "Os espíritos desapareceram no ar." }
+    ]
+  },
+  {
+    id: "ponte_estreita",
+    titulo: "Ponte Sobre o Abismo",
+    desc: "Tábuas antigas rangem sobre uma fenda profunda.",
+    opcoes: [
+      { texto: "Atravessar correndo (D20 + DES, CD 10)", acao: (st) => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "DES");
+        if (tot >= 10) {
+          ganharXp(h, 20);
+          return `Atravessou com segurança (${tot})! +20 XP.`;
+        }
+        h.hp = Math.max(1, h.hp - 7);
+        return `Escorregou (${tot}) e sofreu 7 de dano!`;
+      }},
+      { texto: "Seguir com calma (+10 HP)", acao: () => {
+        const h = heroiAtual();
+        h.hp = Math.min(h.hpMax, h.hp + 10);
+        return `${h.nome} descansou antes de cruzar (+10 HP).`;
+      }}
+    ]
+  },
+  {
+    id: "grimorio_caido",
+    titulo: "Grimório Esquecido",
+    desc: "Um livro de capa roxa está aberto sobre um pedestal.",
+    opcoes: [
+      { texto: "Ler o capítulo arcano (+1 INT permanente)", acao: () => {
+        const h = heroiAtual();
+        h.atributos.INT += 1;
+        return `${h.nome} absorveu conhecimento (+1 INT)!`;
+      }},
+      { texto: "Ler a prece serena (+1 SAB permanente)", acao: () => {
+        const h = heroiAtual();
+        h.atributos.SAB += 1;
+        return `${h.nome} ganhou serenidade (+1 SAB)!`;
+      }}
+    ]
+  },
+  {
+    id: "acampamento_rapido",
+    titulo: "Fogueira de Descanso",
+    desc: "Alguém deixou lenha seca e uma panela quente.",
+    opcoes: [
+      { texto: "Fazer refeição (+30% HP máx)", acao: () => {
+        const h = heroiAtual();
+        const cura = Math.max(8, Math.round(h.hpMax * 0.3));
+        h.hp = Math.min(h.hpMax, h.hp + cura);
+        return `${h.nome} recuperou ${cura} HP na fogueira!`;
+      }},
+      { texto: "Treinar golpes (+25 XP)", acao: () => {
+        const h = heroiAtual();
+        ganharXp(h, 25);
+        return `${h.nome} treinou junto à fogueira (+25 XP)!`;
+      }}
+    ]
+  },
+  {
+    id: "espelho_sombras",
+    titulo: "Espelho das Sombras",
+    desc: "Seu reflexo no espelho sorri por conta própria.",
+    opcoes: [
+      { texto: "Encarar o reflexo (D20 + INT, CD 12)", acao: (st) => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "INT");
+        if (tot >= 12) {
+          st.ouro += 65;
+          return `Reflexo domado (${tot})! Ganhou +65G.`;
+        }
+        h.hp = Math.max(1, h.hp - 6);
+        return `O reflexo atacou (${tot}) e causou 6 de dano.`;
+      }},
+      { texto: "Cobrir o espelho", acao: () => "Você cobriu o espelho e seguiu viagem." }
+    ]
+  },
+  {
+    id: "caravana_perdida",
+    titulo: "Baú de Suprimentos",
+    desc: "Restos de uma caravana mostram caixas com moedas e ervas.",
+    opcoes: [
+      { texto: "Pegar moedas (+55G)", acao: (st) => {
+        st.ouro += 55;
+        return "Você recolheu +55G entre os suprimentos.";
+      }},
+      { texto: "Pegar ervas medicinais (Cura 1d6 + 4 HP)", acao: () => {
+        const h = heroiAtual();
+        const d6 = rolarD6(1);
+        const cura = d6.soma + 4;
+        h.hp = Math.min(h.hpMax, h.hp + cura);
+        return `D6 [${d6.soma}] + 4: ${h.nome} recuperou ${cura} HP!`;
+      }}
+    ]
+  },
+  {
+    id: "vento_encantado",
+    titulo: "Corrente de Vento",
+    desc: "Uma brisa leve sopra pelas paredes carregando energia.",
+    opcoes: [
+      { texto: "Aproveitar o impulso (+20 XP e +20G)", acao: (st) => {
+        st.ouro += 20;
+        const h = heroiAtual();
+        ganharXp(h, 20);
+        return `${h.nome} ganhou +20G e +20 XP com o vento favorável!`;
+      }},
+      { texto: "Seguir em frente", acao: () => "O vento soprou e você seguiu." }
+    ]
+  },
+  {
+    id: "estatuas_gemeas",
+    titulo: "Estátuas Gêmeas",
+    desc: "Duas estátuas seguram uma lâmina e um cálice.",
+    opcoes: [
+      { texto: "Tocar a lâmina (+4 ataque no próximo/bônus XP)", acao: () => {
+        const h = heroiAtual();
+        ganharXp(h, 22);
+        return `A lâmina brilhou! ${h.nome} ganhou +22 XP.`;
+      }},
+      { texto: "Tocar o cálice (Cura 12 HP)", acao: () => {
+        const h = heroiAtual();
+        h.hp = Math.min(h.hpMax, h.hp + 12);
+        return `O cálice verteu água pura: +12 HP para ${h.nome}!`;
+      }}
+    ]
+  },
+  {
+    id: "armadilha_piso",
+    titulo: "Lajota Suspeita",
+    desc: "Uma lajota no chão parece afundar levemente.",
+    opcoes: [
+      { texto: "Saltar por cima (D20 + DES, CD 9)", acao: () => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "DES");
+        if (tot >= 9) return `Salto limpo (${tot})! Nenhuma armadilha disparou.`;
+        h.hp = Math.max(1, h.hp - 5);
+        return `Dardos atingiram ${h.nome} (${tot}) por 5 de dano!`;
+      }},
+      { texto: "Desarmar com cuidado (D20 + INT, CD 10)", acao: (st) => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "INT");
+        if (tot >= 10) {
+          st.ouro += 35;
+          return `Armadilha desarmada (${tot})! Você tirou +35G do mecanismo.`;
+        }
+        h.hp = Math.max(1, h.hp - 4);
+        return `Falhou (${tot}) e levou 4 de dano.`;
+      }}
+    ]
+  },
+  {
+    id: "mercador_sombras",
+    titulo: "Troca Arriscada",
+    desc: "Uma figura encapuzada oferece poder em troca de ouro.",
+    opcoes: [
+      { texto: "Pagar 60G por +1 SP", acao: (st) => {
+        if (st.ouro < 60) return "Precisa de 60G para essa troca.";
+        st.ouro -= 60;
+        const h = heroiAtual();
+        h.sp += 1;
+        return `${h.nome} ganhou +1 SP!`;
+      }},
+      { texto: "Afastar-se", acao: () => "Você recusou a oferta." }
+    ]
+  },
+  {
+    id: "cristal_ressonante",
+    titulo: "Cristal Ressonante",
+    desc: "Um cristal flutua emitindo um som calmo.",
+    opcoes: [
+      { texto: "Sintonizar energia (Cura 1d6 + SAB HP)", acao: () => {
+        const h = heroiAtual();
+        const d6 = rolarD6(1);
+        const cura = d6.soma + modAtributo(h, "SAB");
+        h.hp = Math.min(h.hpMax, h.hp + cura);
+        return `Cristal ressoou (D6 ${d6.soma} + SAB): +${cura} HP!`;
+      }},
+      { texto: "Coletar lasca brilhante (+45G)", acao: (st) => {
+        st.ouro += 45;
+        return "Você guardou uma lasca valiosa (+45G).";
+      }}
+    ]
+  },
+  {
+    id: "eco_antigo",
+    titulo: "Eco do Calabouço",
+    desc: "Uma voz distante parece guiar quem ouve com atenção.",
+    opcoes: [
+      { texto: "Ouvir o eco (D20 + SAB, CD 10)", acao: () => {
+        const h = heroiAtual();
+        const d20 = Math.floor(Math.random() * 20) + 1;
+        const tot = d20 + modAtributo(h, "SAB");
+        if (tot >= 10) {
+          ganharXp(h, 28);
+          return `Eco claro (${tot})! ${h.nome} ganhou +28 XP.`;
+        }
+        return `O eco se perdeu no vento (${tot}).`;
+      }},
+      { texto: "Continuar andando", acao: () => "Você seguiu em frente." }
+    ]
+  },
+  {
+    id: "tesouro_escondido",
+    titulo: "Fenda Secreta",
+    desc: "Atrás de uma pedra solta há um pequeno esconderijo.",
+    opcoes: [
+      { texto: "Pegar o tesouro (+60G)", acao: (st) => {
+        st.ouro += 60;
+        return "Você encontrou +60G escondidos na fenda!";
+      }},
+      { texto: "Descansar um pouco (+8 HP e +15 XP)", acao: () => {
+        const h = heroiAtual();
+        h.hp = Math.min(h.hpMax, h.hp + 8);
+        ganharXp(h, 15);
+        return `${h.nome} recuperou 8 HP e ganhou +15 XP!`;
+      }}
+    ]
+  }
+];
 
 const INIMIGOS = [
   { nome: "Slime Celeste", tipo: "slime", hp: 28, atk: 5, ouro: 45, xp: 18 },
@@ -171,15 +604,14 @@ const INIMIGOS = [
 ];
 
 let estado = {
+  jogoIniciado: false,
   ouro: 300,
   nivel: 1,
-  equipe: [
-    instanciarHeroi(POOL_HEROIS[0]),
-    instanciarHeroi(POOL_HEROIS[2])
-  ],
+  equipe: [],
   idx: 0,
   inimigo: null,
-  turno: true
+  turno: true,
+  filaEventos: []
 };
 
 const heroiAtual = () => estado.equipe[estado.idx];
@@ -188,7 +620,6 @@ const log = (t) => {
   if (el) el.textContent = t;
 };
 
-// Render seguro com fallback caso o sprites.js não tenha carregado a função
 function renderSpriteSeguro(canvas, chave) {
   if (!canvas) return;
   if (typeof desenharNoCanvas === "function") {
@@ -204,6 +635,162 @@ function renderSpriteSeguro(canvas, chave) {
   ctx.fillRect(36, 36, 56, 68);
 }
 
+// ====== MENU INICIAL DE ESCOLHA DO PERSONAGEM PRINCIPAL ======
+function garantirModalSelecao() {
+  if (document.getElementById("modal-selecao-inicial")) return;
+  const overlay = document.createElement("div");
+  overlay.id = "modal-selecao-inicial";
+  overlay.style.cssText = `
+    position:fixed;inset:0;background:rgba(8,5,16,0.92);z-index:9999;
+    display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit;
+  `;
+  overlay.innerHTML = `
+    <div style="background:#181126;border:2px solid #f4c95d;border-radius:10px;max-width:860px;width:100%;padding:20px;color:#fff;max-height:90vh;overflow:auto;">
+      <h2 style="margin:0 0 6px 0;color:#f4c95d;">Escolha Seu Personagem Principal</h2>
+      <p style="margin:0 0 14px 0;font-size:13px;color:#cfc6e6;">
+        Atributos somam nos dados: <b>FOR</b> (ataque físico/fuga), <b>DES</b> (agilidade/fuga), <b>INT</b> (magia/runas), <b>SAB</b> (cura D6/percepção).
+      </p>
+      <div id="grid-selecao-inicial" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;"></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function abrirSelecaoInicial() {
+  garantirModalSelecao();
+  const overlay = document.getElementById("modal-selecao-inicial");
+  const grid = document.getElementById("grid-selecao-inicial");
+  grid.innerHTML = "";
+
+  POOL_HEROIS.forEach((base, i) => {
+    const card = document.createElement("div");
+    card.style.cssText = "background:#231938;border:1px solid #594482;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;";
+    const cv = document.createElement("canvas");
+    cv.width = 128;
+    cv.height = 128;
+    cv.style.cssText = "width:96px;height:96px;margin:0 auto;image-rendering:pixelated;";
+    renderSpriteSeguro(cv, base.id);
+
+    const a = base.atributos;
+    const info = document.createElement("div");
+    info.innerHTML = `
+      <div style="font-weight:bold;font-size:15px;color:#ffd166;">${base.nome} <span style="font-size:11px;opacity:0.85;">(${base.rar})</span></div>
+      <div style="font-size:12px;color:#b8add4;margin-bottom:6px;">${base.classe} • HP ${base.hpMax}</div>
+      <div style="font-size:12px;line-height:1.45;">
+        FOR: <b>${a.FOR}</b> (+${Math.max(0, a.FOR - 1)}) • DES: <b>${a.DES}</b> (+${Math.max(0, a.DES - 1)})<br>
+        INT: <b>${a.INT}</b> (+${Math.max(0, a.INT - 1)}) • SAB: <b>${a.SAB}</b> (+${Math.max(0, a.SAB - 1)})
+      </div>
+    `;
+
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = `Escolher ${base.nome}`;
+    btn.onclick = () => iniciarComPersonagem(i);
+
+    card.appendChild(cv);
+    card.appendChild(info);
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+
+  overlay.style.display = "flex";
+}
+
+function iniciarComPersonagem(indiceBase) {
+  const principal = instanciarHeroi(POOL_HEROIS[indiceBase]);
+  const segundo = instanciarHeroi(POOL_HEROIS[(indiceBase + 2) % POOL_HEROIS.length]);
+  estado.equipe = [principal, segundo];
+  estado.idx = 0;
+  estado.nivel = 1;
+  estado.ouro = 300;
+  estado.filaEventos = [];
+  estado.jogoIniciado = true;
+
+  const overlay = document.getElementById("modal-selecao-inicial");
+  if (overlay) overlay.style.display = "none";
+
+  gerarInimigo();
+  atualizarUI();
+  log(`${principal.nome} entrou na masmorra! Escolha uma habilidade para rolar o D20.`);
+}
+
+// ====== SISTEMA DE EVENTOS (QUANTIDADE VARIÁVEL: 0 A 2) ======
+function sortearEventosParaTransicao(forcado = false) {
+  // Quantidade variável: em alguns andares vêm 0 eventos, em outros 1 ou 2
+  let qtd = 0;
+  if (forcado) {
+    qtd = 1;
+  } else {
+    const r = Math.random();
+    if (r < 0.25) qtd = 0;
+    else if (r < 0.80) qtd = 1;
+    else qtd = 2;
+  }
+
+  const embaralhado = [...CATALOGO_EVENTOS].sort(() => Math.random() - 0.5);
+  estado.filaEventos = embaralhado.slice(0, qtd);
+}
+
+function garantirModalEvento() {
+  if (document.getElementById("modal-evento-dinamico")) return;
+  const overlay = document.createElement("div");
+  overlay.id = "modal-evento-dinamico";
+  overlay.style.cssText = `
+    position:fixed;inset:0;background:rgba(8,5,16,0.85);z-index:9990;
+    display:none;align-items:center;justify-content:center;padding:16px;
+  `;
+  overlay.innerHTML = `
+    <div style="background:#181126;border:2px solid #48cae4;border-radius:10px;max-width:480px;width:100%;padding:20px;color:#fff;">
+      <div id="evento-contador" style="font-size:11px;color:#90e0ef;margin-bottom:4px;"></div>
+      <h3 id="evento-titulo" style="margin:0 0 8px 0;color:#ffd166;"></h3>
+      <p id="evento-desc" style="margin:0 0 14px 0;font-size:13px;color:#dcd4f0;line-height:1.45;"></p>
+      <div id="evento-opcoes" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function processarProximoEventoOuInimigo() {
+  if (estado.filaEventos.length > 0) {
+    garantirModalEvento();
+    const ev = estado.filaEventos.shift();
+    const overlay = document.getElementById("modal-evento-dinamico");
+    const contador = document.getElementById("evento-contador");
+    const titulo = document.getElementById("evento-titulo");
+    const desc = document.getElementById("evento-desc");
+    const opcoesBox = document.getElementById("evento-opcoes");
+
+    const restantes = estado.filaEventos.length;
+    contador.textContent = restantes > 0 ? `EVENTO • Mais ${restantes} após este` : "EVENTO • Último antes da batalha";
+    titulo.textContent = ev.titulo;
+    desc.textContent = ev.desc;
+    opcoesBox.innerHTML = "";
+
+    ev.opcoes.forEach(op => {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = op.texto;
+      btn.onclick = () => {
+        const msg = op.acao(estado);
+        tocarSom("cura");
+        log(msg);
+        atualizarUI();
+        overlay.style.display = "none";
+        processarProximoEventoOuInimigo();
+      };
+      opcoesBox.appendChild(btn);
+    });
+
+    overlay.style.display = "flex";
+    return;
+  }
+
+  gerarInimigo();
+  atualizarUI();
+  travar(false);
+}
+
+// ====== COMBATE ======
 function gerarInimigo() {
   const boss = estado.nivel % 3 === 0;
   const base = boss ? INIMIGOS[2] : INIMIGOS[Math.floor(Math.random() * 2)];
@@ -300,21 +887,22 @@ function ganharXp(heroi, qtdXp) {
     heroi.sp += 1;
     heroi.hpMax += 6;
     heroi.hp = heroi.hpMax;
-    if (heroi.nv % 2 === 0) heroi.bonus += 1;
+    if (heroi.nv % 2 === 0) heroi.bonusExtra = (heroi.bonusExtra || 0) + 1;
     subiu = true;
   }
   return subiu;
 }
 
 function usarSkill(i) {
-  if (!estado.turno) return;
+  if (!estado.turno || !estado.jogoIniciado) return;
   const h = heroiAtual();
   const equipadas = getSkillsEquipadas(h);
   const s = equipadas[i];
   if (!s) return;
 
+  const bonus = bonusSkill(h, s);
   const d = Math.floor(Math.random() * 20) + 1;
-  const tot = d + h.bonus;
+  const tot = d + bonus;
   estado.turno = false;
   travar(true);
 
@@ -324,12 +912,15 @@ function usarSkill(i) {
   rolarDadoAnimado(d, tot, s.cd, st, () => {
     if (ok) {
       if (s.tipo === "cura") {
-        const val = d === 20 ? s.cura * 2 : s.cura;
+        const qtdDados = (s.curaD6 || 1) * (d === 20 ? 2 : 1);
+        const d6 = rolarD6(qtdDados);
+        const val = d6.soma + modAtributo(h, "SAB") + (h.bonusExtra || 0);
         h.hp = Math.min(h.hpMax, h.hp + val);
         tocarSom("cura");
-        log(`${h.nome} usou ${s.nome} e recuperou ${val} de HP!`);
+        log(`${h.nome} usou ${s.nome} (D6: ${d6.rolagens.join("+")} + SAB) e curou ${val} HP!`);
       } else {
-        const val = d === 20 ? s.dmg * 2 : s.dmg;
+        const extraAttr = modAtributo(h, s.atributoDado || "FOR");
+        const val = (d === 20 ? s.dmg * 2 : s.dmg) + extraAttr;
         estado.inimigo.hp = Math.max(0, estado.inimigo.hp - val);
         impacto("canvas-inimigo", d === 20 || val >= 16);
         tocarSom(d === 20 ? "critico" : "acerto");
@@ -347,13 +938,14 @@ function usarSkill(i) {
       estado.ouro += ouroGanho;
       estado.nivel++;
       const subiu = ganharXp(h, xpGanho);
+      sortearEventosParaTransicao(false);
       log(
         subiu
           ? `Vitória! +${ouroGanho}G e +${xpGanho} XP! ${h.nome} subiu para o Nv.${h.nv} (+1 SP)!`
-          : `Vitória! +${ouroGanho}G e +${xpGanho} XP! Próximo andar: ${estado.nivel}...`
+          : `Vitória! +${ouroGanho}G e +${xpGanho} XP! Avançando para o Andar ${estado.nivel}...`
       );
       atualizarUI();
-      setTimeout(() => { gerarInimigo(); atualizarUI(); travar(false); }, 1500);
+      setTimeout(() => { processarProximoEventoOuInimigo(); }, 1300);
     } else {
       setTimeout(turnoInimigo, 950);
     }
@@ -361,18 +953,28 @@ function usarSkill(i) {
 }
 
 function tentarFugir() {
-  if (!estado.turno) return;
+  if (!estado.turno || !estado.jogoIniciado) return;
   const h = heroiAtual();
+  const bonusFuga = Math.max(modAtributo(h, "DES"), modAtributo(h, "FOR")) + (h.bonusExtra || 0);
   const d = Math.floor(Math.random() * 20) + 1;
-  const tot = d + h.bonus;
+  const tot = d + bonusFuga;
   estado.turno = false;
   travar(true);
+
   rolarDadoAnimado(d, tot, 13, tot >= 13 || d === 20 ? "FUGIU!" : "PRESO!", () => {
     if (tot >= 13 || d === 20) {
-      log(`${h.nome} escapou! Novo inimigo à frente.`);
-      gerarInimigo();
-      atualizarUI();
-      travar(false);
+      const encontrouEvento = Math.random() < 0.65;
+      if (encontrouEvento) {
+        estado.filaEventos = [CATALOGO_EVENTOS.find(e => e.id === "fuga_beco") || CATALOGO_EVENTOS[0]];
+        log(`${h.nome} escapou e encontrou um atalho com evento!`);
+        atualizarUI();
+        setTimeout(() => processarProximoEventoOuInimigo(), 800);
+      } else {
+        log(`${h.nome} escapou! Novo inimigo à frente.`);
+        gerarInimigo();
+        atualizarUI();
+        travar(false);
+      }
     } else {
       tocarSom("falha");
       log(`A fuga falhou!`);
@@ -412,10 +1014,11 @@ function turnoInimigo() {
 // ====== ÁRVORE DE HABILIDADES E EQUIPAR ======
 function abrirArvore() {
   const h = heroiAtual();
+  if (!h) return;
   const lista = document.getElementById("arvore-lista");
   document.getElementById("arvore-titulo").textContent = `Árvore de Habilidades • ${h.nome}`;
   document.getElementById("arvore-sub").textContent =
-    `NV. ${h.nv} • SP DISPONÍVEIS: ${h.sp} • EQUIPADAS: ${h.equipadas.length}/4`;
+    `NV. ${h.nv} • SP: ${h.sp} • FOR ${h.atributos.FOR} / DES ${h.atributos.DES} / INT ${h.atributos.INT} / SAB ${h.atributos.SAB}`;
   lista.innerHTML = "";
 
   h.arvore.forEach(sk => {
@@ -426,7 +1029,7 @@ function abrirArvore() {
     const card = document.createElement("div");
     card.className = `node-card ${equip ? "equipada" : desbloq ? "desbloqueada" : "bloqueada"}`;
 
-    const poderTxt = sk.tipo === "cura" ? `CURA ${sk.cura}` : `DANO ${sk.dmg}`;
+    const poderTxt = sk.tipo === "cura" ? `CURA ${sk.curaD6 || 1}d6 + SAB` : `DANO ${sk.dmg} + ${sk.atributoDado}`;
     const statusTxt = !desbloq
       ? `Req: Nv.${sk.reqNv} &bull; Custo: ${sk.custoSp} SP`
       : equip
@@ -484,7 +1087,7 @@ function abrirArvore() {
   document.getElementById("modal-arvore").classList.remove("oculto");
 }
 
-// ====== GACHA ======
+// ====== GACHA E EQUIPE ======
 function abrirGacha() { document.getElementById("modal-gacha").classList.remove("oculto"); }
 function fecharModal(id) { document.getElementById(id).classList.add("oculto"); }
 
@@ -565,7 +1168,8 @@ function atualizarUI() {
 
   renderSpriteSeguro(document.getElementById("canvas-heroi"), h.id);
   document.getElementById("heroi-nome").textContent = `${h.nome} • ${h.classe}`;
-  document.getElementById("heroi-lvl-xp").textContent = `NV. ${h.nv} • XP ${h.xp}/${h.xpProx} • SP: ${h.sp}`;
+  document.getElementById("heroi-lvl-xp").textContent =
+    `NV. ${h.nv} • XP ${h.xp}/${h.xpProx} • FOR ${h.atributos.FOR} DES ${h.atributos.DES} INT ${h.atributos.INT} SAB ${h.atributos.SAB}`;
   const hr = document.getElementById("heroi-rar");
   hr.textContent = h.rar;
   hr.className = `rar-tag rar-${h.rar}`;
@@ -589,8 +1193,9 @@ function atualizarUI() {
       b.className = "btn";
       b.disabled = !estado.turno;
       b.onclick = () => usarSkill(i);
-      const eff = s.tipo === "cura" ? `CURA ${s.cura}` : `DANO ${s.dmg}`;
-      b.innerHTML = `<div>${s.nome}<small>${eff} • Bônus D20 +${h.bonus}</small></div><span class="skill-badge">CD ${s.cd}</span>`;
+      const bns = bonusSkill(h, s);
+      const eff = s.tipo === "cura" ? `CURA ${s.curaD6 || 1}d6 + SAB` : `DANO ${s.dmg} + ${s.atributoDado}`;
+      b.innerHTML = `<div>${s.nome}<small>${eff} • Bônus +${bns}</small></div><span class="skill-badge">CD ${s.cd}</span>`;
       grid.appendChild(b);
     });
   }
@@ -599,8 +1204,10 @@ function atualizarUI() {
 window.addEventListener("DOMContentLoaded", () => {
   gerarInimigo();
   atualizarUI();
+  abrirSelecaoInicial();
 });
 if (document.readyState !== "loading") {
   gerarInimigo();
   atualizarUI();
+  abrirSelecaoInicial();
 }
