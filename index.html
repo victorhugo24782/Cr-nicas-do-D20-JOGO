@@ -29,40 +29,77 @@
         <div class="info-card">
           <div class="rar-tag rar-SR" id="heroi-rar">SR</div>
           <div class="nome" id="heroi-nome">Kaguya</div>
+          <div class="sub-meta" id="heroi-lvl-xp">NV. 1 &bull; XP 0/30 &bull; SP: 1</div>
           <div class="hp-bar"><div class="hp-fill" id="heroi-hp-fill"></div></div>
           <div class="hp-text" id="heroi-hp-text">32/32</div>
         </div>
       </div>
 
-      <!-- Dado D20 -->
+      <!-- Dados D20 (Vermelho do Jogador + Preto do Inimigo) -->
       <div class="d20-area">
-        <svg id="dado-svg" class="d20-svg" viewBox="0 0 200 200">
-          <defs>
-            <linearGradient id="fTop" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ff3b30"/><stop offset="100%" stop-color="#b80606"/>
-            </linearGradient>
-            <linearGradient id="fCtr" x1="20%" y1="0%" x2="80%" y2="100%">
-              <stop offset="0%" stop-color="#ef1d1d"/><stop offset="100%" stop-color="#9e0505"/>
-            </linearGradient>
-          </defs>
-          <polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="#700000" stroke="#420000" stroke-width="4" stroke-linejoin="round"/>
-          <polygon points="100,8 182,54 100,52" fill="url(#fTop)" stroke="#ff6b63" stroke-width="1.2"/>
-          <polygon points="100,8 18,54 100,52" fill="url(#fTop)" stroke="#ff827a" stroke-width="1.2"/>
-          <polygon points="18,54 100,52 54,132" fill="#c91010" stroke="#ff4d42" stroke-width="1.2"/>
-          <polygon points="182,54 100,52 146,132" fill="#a80808" stroke="#d92121" stroke-width="1.2"/>
-          <polygon points="18,54 18,146 54,132" fill="#850505" stroke="#c91818" stroke-width="1"/>
-          <polygon points="182,54 182,146 146,132" fill="#590000" stroke="#a60f0f" stroke-width="1"/>
-          <polygon points="18,146 54,132 100,192" fill="#6b0303" stroke="#a80c0c" stroke-width="1"/>
-          <polygon points="182,146 146,132 100,192" fill="#4a0000" stroke="#8c0606" stroke-width="1"/>
-          <polygon points="54,132 146,132 100,192" fill="#910707" stroke="#d92525" stroke-width="1.2"/>
-          <polygon points="100,52 146,132 54,132" fill="url(#fCtr)" stroke="#ff6961" stroke-width="2" stroke-linejoin="round"/>
-          <text x="72" y="39" fill="rgba(255,255,255,0.8)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(-18 72 39)">18</text>
-          <text x="128" y="39" fill="rgba(255,255,255,0.75)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(18 128 39)">19</text>
-          <text x="53" y="96" fill="rgba(255,255,255,0.7)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(-55 53 96)">16</text>
-          <text x="147" y="96" fill="rgba(255,255,255,0.68)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(55 147 96)">11</text>
-          <text x="100" y="162" fill="rgba(255,255,255,0.72)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle">13</text>
-          <text id="dado-numero" x="100" y="114" fill="#fff" font-size="38" font-family="Arial" font-weight="900" text-anchor="middle">20</text>
-        </svg>
+        <div class="dados-par">
+          <div class="dado-box">
+            <span class="dado-label">JOGADOR</span>
+            <svg id="dado-svg" class="d20-svg" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="fTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff3b30"/><stop offset="100%" stop-color="#b80606"/>
+                </linearGradient>
+                <linearGradient id="fCtr" x1="20%" y1="0%" x2="80%" y2="100%">
+                  <stop offset="0%" stop-color="#ef1d1d"/><stop offset="100%" stop-color="#9e0505"/>
+                </linearGradient>
+              </defs>
+              <polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="#700000" stroke="#420000" stroke-width="4" stroke-linejoin="round"/>
+              <polygon points="100,8 182,54 100,52" fill="url(#fTop)" stroke="#ff6b63" stroke-width="1.2"/>
+              <polygon points="100,8 18,54 100,52" fill="url(#fTop)" stroke="#ff827a" stroke-width="1.2"/>
+              <polygon points="18,54 100,52 54,132" fill="#c91010" stroke="#ff4d42" stroke-width="1.2"/>
+              <polygon points="182,54 100,52 146,132" fill="#a80808" stroke="#d92121" stroke-width="1.2"/>
+              <polygon points="18,54 18,146 54,132" fill="#850505" stroke="#c91818" stroke-width="1"/>
+              <polygon points="182,54 182,146 146,132" fill="#590000" stroke="#a60f0f" stroke-width="1"/>
+              <polygon points="18,146 54,132 100,192" fill="#6b0303" stroke="#a80c0c" stroke-width="1"/>
+              <polygon points="182,146 146,132 100,192" fill="#4a0000" stroke="#8c0606" stroke-width="1"/>
+              <polygon points="54,132 146,132 100,192" fill="#910707" stroke="#d92525" stroke-width="1.2"/>
+              <polygon points="100,52 146,132 54,132" fill="url(#fCtr)" stroke="#ff6961" stroke-width="2" stroke-linejoin="round"/>
+              <text x="72" y="39" fill="rgba(255,255,255,0.8)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(-18 72 39)">18</text>
+              <text x="128" y="39" fill="rgba(255,255,255,0.75)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(18 128 39)">19</text>
+              <text x="53" y="96" fill="rgba(255,255,255,0.7)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(-55 53 96)">16</text>
+              <text x="147" y="96" fill="rgba(255,255,255,0.68)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(55 147 96)">11</text>
+              <text x="100" y="162" fill="rgba(255,255,255,0.72)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle">13</text>
+              <text id="dado-numero" x="100" y="114" fill="#fff" font-size="38" font-family="Arial" font-weight="900" text-anchor="middle">20</text>
+            </svg>
+          </div>
+
+          <div class="dado-box">
+            <span class="dado-label dado-label-inimigo">INIMIGO</span>
+            <svg id="dado-inimigo-svg" class="d20-svg d20-preto" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="bTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3c4049"/><stop offset="100%" stop-color="#17191f"/>
+                </linearGradient>
+                <linearGradient id="bCtr" x1="20%" y1="0%" x2="80%" y2="100%">
+                  <stop offset="0%" stop-color="#2a2d36"/><stop offset="100%" stop-color="#101217"/>
+                </linearGradient>
+              </defs>
+              <polygon points="100,8 182,54 182,146 100,192 18,146 18,54" fill="#0d0e12" stroke="#5c6270" stroke-width="3.5" stroke-linejoin="round"/>
+              <polygon points="100,8 182,54 100,52" fill="url(#bTop)" stroke="#6d7485" stroke-width="1.2"/>
+              <polygon points="100,8 18,54 100,52" fill="url(#bTop)" stroke="#7c8496" stroke-width="1.2"/>
+              <polygon points="18,54 100,52 54,132" fill="#20232b" stroke="#575e6e" stroke-width="1.2"/>
+              <polygon points="182,54 100,52 146,132" fill="#181a21" stroke="#474d5c" stroke-width="1.2"/>
+              <polygon points="18,54 18,146 54,132" fill="#14161c" stroke="#3c414f" stroke-width="1"/>
+              <polygon points="182,54 182,146 146,132" fill="#0d0e12" stroke="#323642" stroke-width="1"/>
+              <polygon points="18,146 54,132 100,192" fill="#12141a" stroke="#3c414f" stroke-width="1"/>
+              <polygon points="182,146 146,132 100,192" fill="#0b0c10" stroke="#2c303b" stroke-width="1"/>
+              <polygon points="54,132 146,132 100,192" fill="#191b22" stroke="#4d5363" stroke-width="1.2"/>
+              <polygon points="100,52 146,132 54,132" fill="url(#bCtr)" stroke="#8b93a6" stroke-width="2" stroke-linejoin="round"/>
+              <text x="72" y="39" fill="rgba(255,255,255,0.55)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(-18 72 39)">17</text>
+              <text x="128" y="39" fill="rgba(255,255,255,0.5)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(18 128 39)">14</text>
+              <text x="53" y="96" fill="rgba(255,255,255,0.48)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(-55 53 96)">12</text>
+              <text x="147" y="96" fill="rgba(255,255,255,0.48)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle" transform="rotate(55 147 96)">09</text>
+              <text x="100" y="162" fill="rgba(255,255,255,0.5)" font-size="11" font-family="Arial" font-weight="bold" text-anchor="middle">07</text>
+              <text id="dado-inimigo-numero" x="100" y="114" fill="#f1f5f9" font-size="36" font-family="Arial" font-weight="900" text-anchor="middle">10</text>
+            </svg>
+          </div>
+        </div>
         <div id="dado-info" class="dado-info">ESCOLHA UMA SKILL</div>
       </div>
 
@@ -85,6 +122,7 @@
 
     <div class="menu-inferior">
       <button class="btn btn-menu btn-equipe" onclick="abrirEquipe()">Equipe (<span id="qtd-herois">2</span>)</button>
+      <button class="btn btn-menu btn-arvore" onclick="abrirArvore()">Habilidades (<span id="sp-badge">1 SP</span>)</button>
       <button class="btn btn-menu btn-gacha" onclick="abrirGacha()">Invocar (Gacha)</button>
       <button class="btn btn-menu btn-fugir" onclick="tentarFugir()">Fugir (CD 13)</button>
       <button class="btn btn-menu" id="btn-som" onclick="toggleSom()">Som: ON</button>
@@ -111,6 +149,16 @@
       <h2>Sua Coleção de Heróis</h2>
       <div class="cards-grid" id="lista-equipe"></div>
       <button class="btn btn-menu" onclick="fecharModal('modal-equipe')">Voltar</button>
+    </div>
+  </div>
+
+  <!-- Modal Árvore de Habilidades -->
+  <div id="modal-arvore" class="modal oculto">
+    <div class="modal-box modal-largo">
+      <h2 id="arvore-titulo">Árvore de Habilidades</h2>
+      <div class="gacha-rates" id="arvore-sub">Pontos disponíveis (SP): 1 &bull; Equipadas: 2/4</div>
+      <div class="arvore-grid" id="arvore-lista"></div>
+      <button class="btn btn-menu" onclick="fecharModal('modal-arvore')">Confirmar e Voltar</button>
     </div>
   </div>
 
