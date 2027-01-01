@@ -1,4 +1,4 @@
-// Motor de Pixel Art 128x128 com sombreamento, brilho, contorno e detalhes
+// Motor de Pixel Art 128x128 - Estilo Heroico / Anime com Contorno Automático
 const SPRITE_SIZE = 128;
 
 function criarBuffer128() {
@@ -13,7 +13,7 @@ function px(buf, x, y, cor) {
   }
 }
 
-function elipseCheia(buf, cx, cy, rx, ry, cor) {
+function elipse(buf, cx, cy, rx, ry, cor) {
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
       const dx = (x - cx) / rx;
@@ -23,28 +23,58 @@ function elipseCheia(buf, cx, cy, rx, ry, cor) {
   }
 }
 
-function elipseContorno(buf, cx, cy, rx, ry, cor, espessura = 2) {
-  for (let y = Math.floor(cy - ry - espessura); y <= Math.ceil(cy + ry + espessura); y++) {
-    for (let x = Math.floor(cx - rx - espessura); x <= Math.ceil(cx + rx + espessura); x++) {
-      const dx = (x - cx) / rx;
-      const dy = (y - cy) / ry;
-      const d = dx * dx + dy * dy;
-      const dInner = (x - cx) / Math.max(1, rx - espessura);
-      const dInnerY = (y - cy) / Math.max(1, ry - espessura);
-      if (d <= 1.04 && (dInner * dInner + dInnerY * dInnerY) >= 0.78) {
-        px(buf, x, y, cor);
+function poligono(buf, pontos, cor) {
+  let minY = SPRITE_SIZE, maxY = 0;
+  for (const [, y] of pontos) {
+    if (y < minY) minY = Math.floor(y);
+    if (y > maxY) maxY = Math.ceil(y);
+  }
+  minY = Math.max(0, minY);
+  maxY = Math.min(SPRITE_SIZE - 1, maxY);
+
+  for (let y = minY; y <= maxY; y++) {
+    const xs = [];
+    for (let i = 0; i < pontos.length; i++) {
+      const [x1, y1] = pontos[i];
+      const [x2, y2] = pontos[(i + 1) % pontos.length];
+      if ((y1 <= y && y2 > y) || (y2 <= y && y1 > y)) {
+        const x = x1 + ((y - y1) * (x2 - x1)) / (y2 - y1);
+        xs.push(x);
       }
+    }
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i < xs.length; i += 2) {
+      if (xs[i + 1] === undefined) break;
+      const xIni = Math.max(0, Math.floor(xs[i]));
+      const xFim = Math.min(SPRITE_SIZE - 1, Math.ceil(xs[i + 1]));
+      for (let x = xIni; x <= xFim; x++) px(buf, x, y, cor);
     }
   }
 }
 
-function linhaGrossa(buf, x0, y0, x1, y1, cor, espessura = 2) {
+function linha(buf, x0, y0, x1, y1, cor, esp = 1.5) {
   const passos = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2;
   for (let i = 0; i <= passos; i++) {
     const t = passos === 0 ? 0 : i / passos;
-    const x = x0 + (x1 - x0) * t;
-    const y = y0 + (y1 - y0) * t;
-    elipseCheia(buf, x, y, espessura, espessura, cor);
+    elipse(buf, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, esp, esp, cor);
+  }
+}
+
+// Contorno nítido de 1px em toda a silhueta (estilo pixel art profissional)
+function aplicarContorno(buf, corContorno = "#1a1118") {
+  const copia = buf.map(row => row.slice());
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  for (let y = 1; y < SPRITE_SIZE - 1; y++) {
+    for (let x = 1; x < SPRITE_SIZE - 1; x++) {
+      if (copia[y][x] === null) {
+        for (const [dx, dy] of dirs) {
+          if (copia[y + dy][x + dx] !== null) {
+            buf[y][x] = corContorno;
+            break;
+          }
+        }
+      }
+    }
   }
 }
 
@@ -56,7 +86,7 @@ function escurecer(hex, fator = 0.72) {
   return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 }
 
-function clarear(hex, fator = 1.25) {
+function clarear(hex, fator = 1.24) {
   const n = parseInt(hex.replace("#", ""), 16);
   const r = Math.max(0, Math.min(255, Math.round(((n >> 16) & 255) * fator)));
   const g = Math.max(0, Math.min(255, Math.round(((n >> 8) & 255) * fator)));
@@ -66,208 +96,196 @@ function clarear(hex, fator = 1.25) {
 
 const RECEITAS_HEROIS = {
   kaguya: {
-    cabelo: "#c77dff", olhos: "#4c1d95", roupa: "#5b4b8a", detalhe: "#e0aaff",
-    arma: "cajado", magia: "#56cfe1", chapeu: true, tiara: false
+    cabelo: "#b777ff", olhos: "#ff4d6d", roupa: "#3a325c", detalhe: "#64dfdf",
+    bota: "#241d3b", arma: "cajado", magia: "#56cfe1", chapeu: true, tiara: false
   },
   lyra: {
-    cabelo: "#ffd166", olhos: "#1d3557", roupa: "#3b5998", detalhe: "#f1faee",
-    arma: "espada", magia: "#ffd166", chapeu: false, tiara: true
+    cabelo: "#f4c95d", olhos: "#3a86ff", roupa: "#2b4570", detalhe: "#e0e6ed",
+    bota: "#415a77", arma: "espada", magia: "#ffd166", chapeu: false, tiara: true
   },
   sylvia: {
-    cabelo: "#d4a373", olhos: "#1b4332", roupa: "#2d6a4f", detalhe: "#fefae0",
-    arma: "arco", magia: "#74c69d", chapeu: false, tiara: false
+    cabelo: "#b07d62", olhos: "#52b788", roupa: "#2d6a4f", detalhe: "#e9d8a6",
+    bota: "#582f0e", arma: "arco", magia: "#95d5b2", chapeu: false, tiara: false
   },
   freya: {
-    cabelo: "#f4f1de", olhos: "#b5179e", roupa: "#9b2226", detalhe: "#ffd166",
-    arma: "espada", magia: "#ff6b6b", chapeu: false, tiara: true
+    cabelo: "#ede0d4", olhos: "#e63946", roupa: "#780000", detalhe: "#ffb703",
+    bota: "#370617", arma: "espada", magia: "#ff6b6b", chapeu: false, tiara: true
   },
   noemi: {
-    cabelo: "#90e0ef", olhos: "#023e8a", roupa: "#e6f4f1", detalhe: "#ffd166",
-    arma: "cajado", magia: "#ffd166", chapeu: false, tiara: true
+    cabelo: "#90e0ef", olhos: "#0077b6", roupa: "#e8f1f2", detalhe: "#ffd166",
+    bota: "#457b9d", arma: "cajado", magia: "#ffd166", chapeu: false, tiara: true
   },
   zara: {
-    cabelo: "#e76f51", olhos: "#6a040f", roupa: "#6a040f", detalhe: "#ffba08",
-    arma: "cajado", magia: "#ff9f1c", chapeu: true, tiara: false
+    cabelo: "#e76f51", olhos: "#ffba08", roupa: "#4a0e1b", detalhe: "#f4a261",
+    bota: "#240008", arma: "cajado", magia: "#ff9f1c", chapeu: true, tiara: false
   }
 };
 
 function gerarBufferHeroi(id) {
   const cfg = RECEITAS_HEROIS[id] || RECEITAS_HEROIS.kaguya;
   const buf = criarBuffer128();
-  const contorno = "#1b1224";
-  const pele = "#ffe0c4";
-  const peleSombra = escurecer(pele, 0.85);
-  const cabeloSombra = escurecer(cfg.cabelo, 0.72);
-  const cabeloLuz = clarear(cfg.cabelo, 1.18);
-  const roupaSombra = escurecer(cfg.roupa, 0.72);
-  const roupaLuz = clarear(cfg.roupa, 1.18);
+  const pele = "#f5caa7";
+  const peleSombra = "#d99b72";
+  const cabeloSombra = escurecer(cfg.cabelo, 0.65);
+  const cabeloLuz = clarear(cfg.cabelo, 1.25);
+  const roupaSombra = escurecer(cfg.roupa, 0.68);
+  const roupaLuz = clarear(cfg.roupa, 1.22);
+  const botaLuz = clarear(cfg.bota, 1.3);
 
-  // Sombra no chão
-  elipseCheia(buf, 64, 118, 34, 7, "rgba(10, 6, 16, 0.55)");
+  // Sombra no chão (adicionada depois do contorno para não ficar com borda dura)
+  // Cabelo traseiro esvoaçante para a esquerda (pose dinâmica)
+  poligono(buf, [[52,28],[38,34],[20,46],[12,62],[24,58],[18,74],[34,64],[44,52]], cabeloSombra);
+  poligono(buf, [[54,28],[40,36],[24,48],[34,46],[46,44]], cfg.cabelo);
 
-  // Cabelo longo atrás
-  elipseCheia(buf, 64, 68, 30, 36, contorno);
-  elipseCheia(buf, 64, 68, 27, 33, cabeloSombra);
-  elipseCheia(buf, 64, 64, 24, 28, cfg.cabelo);
+  // Braço esquerdo (atrás)
+  linha(buf, 54, 48, 38, 66, roupaSombra, 4);
+  elipse(buf, 36, 68, 4.5, 4.5, peleSombra);
 
-  // Arma à direita
+  // Pernas longas em postura firme (estilo heroico 128x128)
+  // Perna esquerda (atrás)
+  poligono(buf, [[50,74],[60,74],[52,102],[42,102]], peleSombra);
+  // Bota esquerda
+  poligono(buf, [[43,96],[53,96],[49,120],[36,120],[36,114]], cfg.bota);
+  poligono(buf, [[43,95],[54,95],[54,99],[42,99]], cfg.detalhe);
+
+  // Perna direita (frente)
+  poligono(buf, [[61,74],[73,74],[79,102],[67,102]], pele);
+  poligono(buf, [[69,74],[73,74],[79,102],[74,102]], peleSombra);
+  // Bota direita
+  poligono(buf, [[67,96],[79,96],[84,114],[84,120],[68,120]], cfg.bota);
+  poligono(buf, [[70,98],[74,98],[75,116],[71,116]], botaLuz);
+  poligono(buf, [[66,95],[80,95],[80,99],[66,99]], cfg.detalhe);
+
+  // Saia / Túnica curta em camadas
+  poligono(buf, [[47,65],[75,65],[82,82],[41,82]], roupaSombra);
+  poligono(buf, [[50,65],[72,65],[76,79],[46,79]], cfg.roupa);
+  // Cinto e pingente
+  poligono(buf, [[48,62],[74,62],[74,66],[48,66]], cfg.detalhe);
+  elipse(buf, 62, 64, 3, 3, "#ffd166");
+  // Fita caindo
+  poligono(buf, [[60,66],[64,66],[65,86],[59,86]], cfg.detalhe);
+
+  // Tronco (cintura fina, ombros definidos)
+  poligono(buf, [[50,43],[72,43],[70,63],[52,63]], cfg.roupa);
+  poligono(buf, [[50,43],[58,43],[56,63],[52,63]], roupaSombra);
+  poligono(buf, [[58,44],[68,44],[65,55],[58,55]], roupaLuz);
+  // Decote / Gola com detalhe
+  poligono(buf, [[56,43],[66,43],[61,51]], pele);
+  linha(buf, 55, 44, 61, 52, cfg.detalhe, 1.3);
+  linha(buf, 67, 44, 61, 52, cfg.detalhe, 1.3);
+
+  // Arma grande e estilizada (lado direito)
   if (cfg.arma === "cajado") {
-    linhaGrossa(buf, 98, 26, 92, 114, contorno, 4);
-    linhaGrossa(buf, 98, 26, 92, 114, "#7f4f24", 2.5);
-    elipseCheia(buf, 99, 23, 9, 9, contorno);
-    elipseCheia(buf, 99, 23, 6.5, 6.5, cfg.magia);
-    elipseCheia(buf, 97, 21, 2.5, 2.5, "#ffffff");
+    linha(buf, 96, 18, 86, 118, "#4a2c18", 2.6);
+    linha(buf, 96, 18, 86, 118, "#7f4f24", 1.2);
+    // Suporte metálico do orbe
+    poligono(buf, [[88,24],[96,8],[106,22],[97,32]], "#ffd166");
+    elipse(buf, 97, 21, 7, 7, cfg.magia);
+    elipse(buf, 95, 19, 2.5, 2.5, "#ffffff");
   } else if (cfg.arma === "arco") {
-    elipseContorno(buf, 94, 68, 12, 32, contorno, 4);
-    elipseContorno(buf, 94, 68, 12, 32, "#8d5b4c", 2.2);
-    linhaGrossa(buf, 95, 38, 95, 98, "#f8f9fa", 0.8);
+    linha(buf, 90, 26, 102, 62, "#6f4518", 2.5);
+    linha(buf, 102, 62, 88, 100, "#6f4518", 2.5);
+    linha(buf, 90, 26, 88, 100, "#f8f9fa", 0.8);
+    // Flecha mágica pronta
+    linha(buf, 70, 62, 108, 62, cfg.magia, 1.2);
   } else {
-    linhaGrossa(buf, 96, 28, 92, 86, contorno, 4);
-    linhaGrossa(buf, 96, 28, 92, 86, "#dce3ea", 2.2);
-    linhaGrossa(buf, 85, 84, 100, 86, contorno, 3.5);
-    linhaGrossa(buf, 85, 84, 100, 86, "#ffd166", 2);
+    // Espada grande heroica
+    poligono(buf, [[84,66],[96,12],[102,16],[90,68]], "#d8e2ec");
+    poligono(buf, [[84,66],[96,12],[93,14],[86,66]], "#ffffff");
+    poligono(buf, [[78,66],[96,62],[98,68],[80,72]], "#ffd166");
+    linha(buf, 86, 68, 82, 80, "#4a2c18", 2.2);
   }
 
-  // Corpo / Vestido / Armadura
-  elipseCheia(buf, 64, 96, 23, 20, contorno);
-  elipseCheia(buf, 64, 96, 20, 17, roupaSombra);
-  elipseCheia(buf, 62, 94, 17, 14, cfg.roupa);
-  elipseCheia(buf, 58, 90, 6, 5, roupaLuz);
+  // Braço direito (frente, segurando a arma)
+  linha(buf, 70, 46, 82, 60, cfg.roupa, 3.8);
+  elipse(buf, 84, 62, 4.5, 4.5, pele);
 
-  // Faixa / Detalhe central
-  for (let y = 80; y <= 110; y++) {
-    const largura = Math.max(2, 10 - Math.floor((y - 80) * 0.22));
-    for (let x = 64 - largura; x <= 64 + largura; x++) {
-      px(buf, x, y, cfg.detalhe);
-    }
-  }
-  elipseCheia(buf, 64, 86, 4, 4, "#ffd166");
+  // Pescoço e Cabeça (proporção anime)
+  poligono(buf, [[58,38],[64,38],[64,45],[58,45]], peleSombra);
+  elipse(buf, 62, 31, 9.5, 10.5, pele);
+  elipse(buf, 57, 34, 4, 6, peleSombra);
 
-  // Braços e mãos
-  elipseCheia(buf, 42, 92, 7, 11, contorno);
-  elipseCheia(buf, 42, 92, 4.5, 8.5, cfg.roupa);
-  elipseCheia(buf, 42, 102, 5, 5, contorno);
-  elipseCheia(buf, 42, 102, 3.2, 3.2, pele);
+  // Olhos anime expressivos
+  elipse(buf, 59, 31, 1.6, 2.2, "#1a1118");
+  px(buf, 58, 30, "#fff");
+  elipse(buf, 66, 31, 1.8, 2.4, cfg.olhos);
+  px(buf, 65, 30, "#fff");
+  // Boca discreta
+  px(buf, 62, 37, "#a65c5c"); px(buf, 63, 37, "#a65c5c");
 
-  elipseCheia(buf, 86, 90, 7, 10, contorno);
-  elipseCheia(buf, 86, 90, 4.5, 7.5, cfg.roupa);
-  elipseCheia(buf, 88, 98, 5, 5, contorno);
-  elipseCheia(buf, 88, 98, 3.2, 3.2, pele);
+  // Cabelo da frente / franja em mechas
+  poligono(buf, [[51,28],[58,18],[69,19],[73,28],[67,26],[62,30],[56,27]], cfg.cabelo);
+  poligono(buf, [[54,22],[62,19],[66,22],[58,24]], cabeloLuz);
+  // Mechas laterais
+  poligono(buf, [[50,26],[54,26],[50,44],[46,42]], cfg.cabelo);
+  poligono(buf, [[70,26],[74,26],[76,42],[72,40]], cabeloSombra);
 
-  // Pernas / Botas
-  elipseCheia(buf, 54, 112, 6, 6, contorno);
-  elipseCheia(buf, 54, 112, 4, 4, escurecer(cfg.detalhe, 0.8));
-  elipseCheia(buf, 74, 112, 6, 6, contorno);
-  elipseCheia(buf, 74, 112, 4, 4, escurecer(cfg.detalhe, 0.8));
-
-  // Cabeça chibi
-  elipseCheia(buf, 64, 54, 24, 22, contorno);
-  elipseCheia(buf, 64, 54, 21.5, 19.5, pele);
-  elipseCheia(buf, 66, 66, 17, 6, peleSombra);
-
-  // Olhos expressivos com brilho
-  [-9, 9].forEach(dx => {
-    const ox = 64 + dx;
-    const oy = 56;
-    elipseCheia(buf, ox, oy, 4.2, 5.5, contorno);
-    elipseCheia(buf, ox, oy, 3.2, 4.5, cfg.olhos);
-    elipseCheia(buf, ox, oy + 1.5, 2.2, 2.2, clarear(cfg.olhos, 1.3));
-    elipseCheia(buf, ox - 1.2, oy - 1.8, 1.6, 1.6, "#ffffff");
-    elipseCheia(buf, ox + 1.2, oy + 1.2, 0.9, 0.9, "#ffffff");
-  });
-
-  // Bochechas e sorriso
-  elipseCheia(buf, 50, 62, 3.5, 1.8, "#ff8fa3");
-  elipseCheia(buf, 78, 62, 3.5, 1.8, "#ff8fa3");
-  linhaGrossa(buf, 61, 66, 64, 68, "#9e4747", 1.1);
-  linhaGrossa(buf, 64, 68, 67, 66, "#9e4747", 1.1);
-
-  // Franja em mechas
-  elipseCheia(buf, 64, 38, 23, 10, contorno);
-  elipseCheia(buf, 64, 38, 20.5, 8, cfg.cabelo);
-  [-14, -5, 4, 13].forEach(dx => {
-    linhaGrossa(buf, 64 + dx, 38, 64 + dx * 1.1, 47, contorno, 2.6);
-    linhaGrossa(buf, 64 + dx, 38, 64 + dx * 1.1, 46, cfg.cabelo, 1.6);
-  });
-  elipseCheia(buf, 58, 35, 7, 2, cabeloLuz);
-
-  // Chapéu de bruxa/maga ou tiara
+  // Chapéu ou tiara
   if (cfg.chapeu) {
-    elipseCheia(buf, 64, 36, 36, 9, contorno);
-    elipseCheia(buf, 64, 36, 33, 6.5, cfg.detalhe);
-    elipseCheia(buf, 64, 35, 31, 5, roupaSombra);
-    for (let y = 10; y <= 35; y++) {
-      const w = Math.max(3, Math.round((y - 10) * 0.72));
-      for (let x = 64 - w; x <= 64 + w; x++) {
-        if (Math.abs(x - 64) >= w - 2) px(buf, x, y, contorno);
-        else px(buf, x, y, x < 64 ? roupaLuz : cfg.roupa);
-      }
-    }
-    elipseCheia(buf, 64, 10, 4, 4, "#ffd166");
+    elipse(buf, 62, 22, 20, 4.5, cfg.detalhe);
+    elipse(buf, 62, 21, 18, 3.5, roupaSombra);
+    poligono(buf, [[49,21],[64,3],[76,21]], cfg.roupa);
+    poligono(buf, [[51,21],[64,3],[62,21]], roupaLuz);
   }
-
   if (cfg.tiara) {
-    linhaGrossa(buf, 46, 36, 64, 27, contorno, 3.5);
-    linhaGrossa(buf, 64, 27, 82, 36, contorno, 3.5);
-    linhaGrossa(buf, 46, 36, 64, 27, "#ffd166", 2);
-    linhaGrossa(buf, 64, 27, 82, 36, "#ffd166", 2);
-    elipseCheia(buf, 64, 27, 3.5, 3.5, cfg.magia);
+    linha(buf, 53, 21, 62, 16, "#ffd166", 1.8);
+    linha(buf, 62, 16, 71, 21, "#ffd166", 1.8);
+    elipse(buf, 62, 16, 2.2, 2.2, cfg.magia);
   }
 
+  aplicarContorno(buf, "#18101a");
+
+  // Sombra suave no chão
+  elipse(buf, 62, 121, 28, 4.5, "rgba(12, 8, 18, 0.5)");
   return buf;
 }
 
 function gerarBufferInimigo(tipo) {
   const buf = criarBuffer128();
-  const contorno = "#140d1c";
-  elipseCheia(buf, 64, 118, 38, 8, "rgba(10, 6, 16, 0.55)");
 
   if (tipo === "slime") {
-    elipseCheia(buf, 64, 84, 36, 30, contorno);
-    elipseCheia(buf, 64, 84, 33, 27, "#2ec4b6");
-    elipseCheia(buf, 64, 78, 29, 22, "#4cc9f0");
-    elipseCheia(buf, 48, 66, 9, 5, "#caf0f8");
-    elipseCheia(buf, 42, 74, 4, 3, "#ffffff");
-    elipseCheia(buf, 52, 88, 4.5, 5.5, contorno);
-    elipseCheia(buf, 76, 88, 4.5, 5.5, contorno);
-    elipseCheia(buf, 51, 86.5, 1.5, 1.5, "#ffffff");
-    elipseCheia(buf, 75, 86.5, 1.5, 1.5, "#ffffff");
-    linhaGrossa(buf, 59, 97, 64, 100, contorno, 1.5);
-    linhaGrossa(buf, 64, 100, 69, 97, contorno, 1.5);
+    // Slime Celeste estilizado com brilho cristalino
+    poligono(buf, [[30,104],[28,74],[44,54],[64,48],[84,54],[100,74],[98,104],[64,114]], "#2ec4b6");
+    poligono(buf, [[36,96],[34,74],[48,58],[64,52],[78,58],[88,76],[86,98]], "#4cc9f0");
+    elipse(buf, 50, 68, 8, 4.5, "#caf0f8");
+    px(buf, 43, 76, "#fff"); px(buf, 44, 76, "#fff");
+    elipse(buf, 52, 86, 3.5, 5, "#14213d");
+    elipse(buf, 76, 86, 3.5, 5, "#14213d");
+    px(buf, 51, 84, "#fff"); px(buf, 75, 84, "#fff");
+    linha(buf, 59, 95, 64, 98, "#14213d", 1.4);
+    linha(buf, 64, 98, 69, 95, "#14213d", 1.4);
   } else if (tipo === "louva") {
-    elipseCheia(buf, 64, 96, 14, 20, contorno);
-    elipseCheia(buf, 64, 96, 11, 17, "#40916c");
-    linhaGrossa(buf, 54, 76, 30, 56, contorno, 4.5);
-    linhaGrossa(buf, 54, 76, 30, 56, "#74c69d", 2.5);
-    linhaGrossa(buf, 30, 56, 22, 82, contorno, 4);
-    linhaGrossa(buf, 30, 56, 22, 82, "#52b788", 2.2);
-    linhaGrossa(buf, 74, 76, 98, 56, contorno, 4.5);
-    linhaGrossa(buf, 74, 76, 98, 56, "#74c69d", 2.5);
-    linhaGrossa(buf, 98, 56, 106, 82, contorno, 4);
-    linhaGrossa(buf, 98, 56, 106, 82, "#52b788", 2.2);
-    elipseCheia(buf, 64, 52, 18, 15, contorno);
-    elipseCheia(buf, 64, 52, 15, 12, "#52b788");
-    elipseCheia(buf, 54, 50, 5, 5, "#ffb703");
-    elipseCheia(buf, 74, 50, 5, 5, "#ffb703");
-    elipseCheia(buf, 54, 50, 2, 2, contorno);
-    elipseCheia(buf, 74, 50, 2, 2, contorno);
+    // Guerreiro Louva-a-Deus Sombrio
+    poligono(buf, [[54,116],[62,72],[72,72],[80,116]], "#2d6a4f");
+    poligono(buf, [[58,74],[68,74],[72,110],[62,110]], "#40916c");
+    // Lâminas frontais grandes
+    linha(buf, 56, 70, 32, 54, "#52b788", 4.5);
+    poligono(buf, [[32,54],[16,74],[24,86],[40,62]], "#95d5b2");
+    linha(buf, 72, 70, 96, 54, "#52b788", 4.5);
+    poligono(buf, [[96,54],[112,74],[104,86],[88,62]], "#95d5b2");
+    // Cabeça
+    poligono(buf, [[50,48],[64,34],[78,48],[70,62],[58,62]], "#40916c");
+    elipse(buf, 57, 48, 3.5, 3.5, "#ffb703");
+    elipse(buf, 71, 48, 3.5, 3.5, "#ffb703");
   } else {
-    // Dragão Carmesim
-    elipseCheia(buf, 34, 58, 18, 26, contorno);
-    elipseCheia(buf, 34, 58, 14, 22, "#9b2226");
-    elipseCheia(buf, 94, 58, 18, 26, contorno);
-    elipseCheia(buf, 94, 58, 14, 22, "#9b2226");
-    elipseCheia(buf, 64, 86, 24, 28, contorno);
-    elipseCheia(buf, 64, 86, 21, 25, "#ae2012");
-    elipseCheia(buf, 64, 90, 13, 18, "#ee9b00");
-    elipseCheia(buf, 64, 50, 20, 17, contorno);
-    elipseCheia(buf, 64, 50, 17, 14, "#bb3e03");
-    elipseCheia(buf, 48, 32, 5, 9, "#ffd166");
-    elipseCheia(buf, 80, 32, 5, 9, "#ffd166");
-    elipseCheia(buf, 56, 48, 4, 4, "#fff100");
-    elipseCheia(buf, 72, 48, 4, 4, "#fff100");
+    // Chefe: Colosso / Dragão Carmesim com machado/núcleo brilhante
+    // Armadura / Corpo robusto
+    poligono(buf, [[36,118],[44,74],[68,68],[80,118]], "#7a5c3a");
+    poligono(buf, [[40,74],[64,44],[80,68],[72,82],[46,82]], "#b08956");
+    // Cabeça e elmo escuro com olhos vermelhos
+    elipse(buf, 56, 38, 13, 12, "#1c2d30");
+    px(buf, 52, 40, "#ff2a2a"); px(buf, 53, 40, "#ff2a2a");
+    px(buf, 59, 40, "#ff2a2a"); px(buf, 60, 40, "#ff2a2a");
+    // Grande martelo/machado rúnico à direita
+    linha(buf, 28, 66, 92, 62, "#4a2c18", 3);
+    poligono(buf, [[78,42],[98,18],[114,44],[118,98],[80,104]], "#c79e65");
+    poligono(buf, [[78,52],[98,42],[118,54],[98,74]], "#162129");
+    elipse(buf, 98, 58, 7, 7, "#64dfdf");
+    elipse(buf, 98, 58, 3.5, 3.5, "#ffffff");
   }
 
+  aplicarContorno(buf, "#160f1a");
+  elipse(buf, 64, 120, 34, 5, "rgba(12, 8, 18, 0.5)");
   return buf;
 }
 
