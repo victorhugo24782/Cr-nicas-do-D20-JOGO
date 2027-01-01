@@ -65,8 +65,30 @@ function toggleSom() {
   if (btn) btn.textContent = somAtivo ? "Som: ON" : "Som: OFF";
 }
 
-// ====== ATRIBUTOS E PERSONAGENS ======
+// ====== ATRIBUTOS E ÁRVORE RAMIFICADA (12 PODERES POR HERÓI) ======
 const LISTA_ATRIBUTOS = ["FOR", "CON", "AGI", "DES", "INT", "FdV", "PER", "SOC"];
+
+function criarArvorePadrao(prefixo, atkBase, attrAtk, curaAttr) {
+  return [
+    // Ramo 1: Ofensivo (x: 18%, y: 74 -> 52 -> 30 -> 12)
+    { id: `${prefixo}1`, ramo: "OFENSIVO", x: 18, y: 74, nome: "Golpe Inicial", desc: "Ataque direto rápido para abrir a guarda do inimigo.", cd: 8, dmg: atkBase, tipo: "ataque", atributoDado: attrAtk, reqNv: 1, custoSp: 0, inicial: true },
+    { id: `${prefixo}2`, ramo: "OFENSIVO", x: 14, y: 52, nome: "Corte Duplo", desc: "Sequência ágil que pressiona o alvo com força.", cd: 10, dmg: atkBase + 5, tipo: "ataque", atributoDado: attrAtk, reqNv: 1, custoSp: 1, reqId: `${prefixo}1` },
+    { id: `${prefixo}3`, ramo: "OFENSIVO", x: 24, y: 31, nome: "Impacto Brutal", desc: "Golpe pesado que exige firmeza e precisão.", cd: 12, dmg: atkBase + 11, tipo: "ataque", atributoDado: attrAtk, reqNv: 2, custoSp: 1, reqId: `${prefixo}2` },
+    { id: `${prefixo}4`, ramo: "OFENSIVO", x: 18, y: 12, nome: "Execução Suprema", desc: "Técnica máxima do ramo ofensivo com alto impacto.", cd: 14, dmg: atkBase + 18, tipo: "ataque", atributoDado: attrAtk, reqNv: 4, custoSp: 2, reqId: `${prefixo}3` },
+
+    // Ramo 2: Místico / Cura (x: 50%, y: 76 -> 54 -> 32 -> 12)
+    { id: `${prefixo}5`, ramo: "MÍSTICO", x: 50, y: 76, nome: "Pulso Restaurador", desc: "Canaliza energia vital rolando D6 + bônus para curar.", cd: 9, curaD6: 1, tipo: "cura", atributoDado: curaAttr, reqNv: 1, custoSp: 0, inicial: true },
+    { id: `${prefixo}6`, ramo: "MÍSTICO", x: 44, y: 54, nome: "Chama Arcana", desc: "Descarga concentrada guiada pela mente do conjurador.", cd: 10, dmg: atkBase + 4, tipo: "ataque", atributoDado: "INT", reqNv: 1, custoSp: 1, reqId: `${prefixo}5` },
+    { id: `${prefixo}7`, ramo: "MÍSTICO", x: 56, y: 33, nome: "Maré de Luz", desc: "Rola 2 dados D6 de cura para recuperar fôlego em apuros.", cd: 11, curaD6: 2, tipo: "cura", atributoDado: curaAttr, reqNv: 2, custoSp: 1, reqId: `${prefixo}6` },
+    { id: `${prefixo}8`, ramo: "MÍSTICO", x: 50, y: 12, nome: "Cataclisma Astral", desc: "Libera uma explosão arcana devastadora.", cd: 15, dmg: atkBase + 19, tipo: "ataque", atributoDado: "INT", reqNv: 4, custoSp: 2, reqId: `${prefixo}7` },
+
+    // Ramo 3: Tático / Agilidade (x: 82%, y: 74 -> 52 -> 30 -> 12)
+    { id: `${prefixo}9`, ramo: "TÁTICO", x: 82, y: 74, nome: "Estocada Ágil", desc: "Golpe preciso mirando aberturas do oponente.", cd: 8, dmg: atkBase + 1, tipo: "ataque", atributoDado: "DES", reqNv: 1, custoSp: 1 },
+    { id: `${prefixo}10`, ramo: "TÁTICO", x: 86, y: 52, nome: "Fôlego Renovado", desc: "Recupera vitalidade rolando D6 com apoio de percepção.", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "PER", reqNv: 2, custoSp: 1, reqId: `${prefixo}9` },
+    { id: `${prefixo}11`, ramo: "TÁTICO", x: 76, y: 31, nome: "Rajada Certeira", desc: "Série rápida de golpes com alta chance de acerto técnico.", cd: 12, dmg: atkBase + 10, tipo: "ataque", atributoDado: "AGI", reqNv: 3, custoSp: 1, reqId: `${prefixo}10` },
+    { id: `${prefixo}12`, ramo: "TÁTICO", x: 82, y: 12, nome: "Tempestade Final", desc: "Golpe fulminante que encerra sequências táticas.", cd: 14, dmg: atkBase + 17, tipo: "ataque", atributoDado: "DES", reqNv: 4, custoSp: 2, reqId: `${prefixo}11` }
+  ];
+}
 
 const POOL_HEROIS = [
   {
@@ -74,84 +96,42 @@ const POOL_HEROIS = [
     busca: "Estrelas Perdidas", comportamento: "Serena", virtudesDefeitos: "Virtude: Clarividência • Defeito: Distração",
     classe: "Maga Astral", rar: "SR", hpMax: 32,
     atributos: { FOR: 1, CON: 2, AGI: 3, DES: 2, INT: 5, FdV: 4, PER: 3, SOC: 2 },
-    arvore: [
-      { id: "k1", nome: "Bola de Fogo", cd: 8, dmg: 9, tipo: "ataque", atributoDado: "INT", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "k2", nome: "Escudo de Mana", cd: 9, curaD6: 1, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "k3", nome: "Raio Arcano", cd: 11, dmg: 15, tipo: "ataque", atributoDado: "INT", reqNv: 2, custoSp: 1 },
-      { id: "k4", nome: "Nevasca", cd: 13, dmg: 21, tipo: "ataque", atributoDado: "INT", reqNv: 3, custoSp: 1 },
-      { id: "k5", nome: "Bênção Lunar", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 4, custoSp: 2 },
-      { id: "k6", nome: "Supernova", cd: 15, dmg: 30, tipo: "ataque", atributoDado: "INT", reqNv: 5, custoSp: 2 }
-    ]
+    arvore: criarArvorePadrao("k", 9, "INT", "FdV")
   },
   {
     id: "lyra", nome: "Lyra", raca: "Humana", tipoHeroi: "Guardiã", sexo: "Fem.", idade: 22,
     busca: "Juramento da Luz", comportamento: "Protetora", virtudesDefeitos: "Virtude: Coragem • Defeito: Teimosia",
     classe: "Paladina", rar: "SSR", hpMax: 44,
     atributos: { FOR: 4, CON: 4, AGI: 2, DES: 2, INT: 2, FdV: 5, PER: 3, SOC: 4 },
-    arvore: [
-      { id: "l1", nome: "Corte Solar", cd: 8, dmg: 10, tipo: "ataque", atributoDado: "FOR", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "l2", nome: "Cura Divina", cd: 9, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "l3", nome: "Lança da Luz", cd: 11, dmg: 17, tipo: "ataque", atributoDado: "FOR", reqNv: 2, custoSp: 1 },
-      { id: "l4", nome: "Julgamento", cd: 14, dmg: 25, tipo: "ataque", atributoDado: "FOR", reqNv: 3, custoSp: 1 },
-      { id: "l5", nome: "Égide Real", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 4, custoSp: 2 },
-      { id: "l6", nome: "Fúria da Aurora", cd: 15, dmg: 32, tipo: "ataque", atributoDado: "FOR", reqNv: 5, custoSp: 2 }
-    ]
+    arvore: criarArvorePadrao("l", 10, "FOR", "FdV")
   },
   {
     id: "sylvia", nome: "Sylvia", raca: "Elfa", tipoHeroi: "Batedora", sexo: "Fem.", idade: 24,
     busca: "Trilha das Folhas", comportamento: "Cautelosa", virtudesDefeitos: "Virtude: Precisão • Defeito: Impaciência",
     classe: "Arqueira", rar: "R", hpMax: 28,
     atributos: { FOR: 2, CON: 2, AGI: 5, DES: 5, INT: 2, FdV: 3, PER: 4, SOC: 2 },
-    arvore: [
-      { id: "s1", nome: "Flecha Veloz", cd: 7, dmg: 8, tipo: "ataque", atributoDado: "DES", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "s2", nome: "Erva Curativa", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "PER", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "s3", nome: "Chuva de Flechas", cd: 11, dmg: 14, tipo: "ataque", atributoDado: "AGI", reqNv: 2, custoSp: 1 },
-      { id: "s4", nome: "Tiro Preciso", cd: 13, dmg: 19, tipo: "ataque", atributoDado: "DES", reqNv: 3, custoSp: 1 },
-      { id: "s5", nome: "Orvalho da Mata", cd: 9, curaD6: 2, tipo: "cura", atributoDado: "PER", reqNv: 4, custoSp: 2 },
-      { id: "s6", nome: "Tempestade Verde", cd: 14, dmg: 27, tipo: "ataque", atributoDado: "DES", reqNv: 5, custoSp: 2 }
-    ]
+    arvore: criarArvorePadrao("s", 8, "DES", "PER")
   },
   {
     id: "freya", nome: "Freya", raca: "Nórdica", tipoHeroi: "Vanguarda", sexo: "Fem.", idade: 25,
     busca: "Glória de Valhala", comportamento: "Impulsiva", virtudesDefeitos: "Virtude: Bravura • Defeito: Orgulho",
     classe: "Valquíria", rar: "SSR", hpMax: 42,
     atributos: { FOR: 5, CON: 4, AGI: 4, DES: 3, INT: 1, FdV: 4, PER: 3, SOC: 2 },
-    arvore: [
-      { id: "f1", nome: "Investida", cd: 8, dmg: 11, tipo: "ataque", atributoDado: "FOR", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "f2", nome: "Brilho Vital", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "f3", nome: "Fúria Nórdica", cd: 12, dmg: 20, tipo: "ataque", atributoDado: "FOR", reqNv: 2, custoSp: 1 },
-      { id: "f4", nome: "Asas de Guerra", cd: 14, dmg: 26, tipo: "ataque", atributoDado: "AGI", reqNv: 3, custoSp: 1 },
-      { id: "f5", nome: "Vigor de Valhala", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 4, custoSp: 2 },
-      { id: "f6", nome: "Lâmina do Céu", cd: 15, dmg: 33, tipo: "ataque", atributoDado: "FOR", reqNv: 5, custoSp: 2 }
-    ]
+    arvore: criarArvorePadrao("f", 11, "FOR", "FdV")
   },
   {
     id: "noemi", nome: "Noemi", raca: "Humana", tipoHeroi: "Clériga", sexo: "Fem.", idade: 21,
     busca: "Cura da Névoa", comportamento: "Compassiva", virtudesDefeitos: "Virtude: Empatia • Defeito: Ingenuidade",
     classe: "Sacerdotisa", rar: "R", hpMax: 30,
     atributos: { FOR: 1, CON: 3, AGI: 2, DES: 2, INT: 3, FdV: 5, PER: 5, SOC: 4 },
-    arvore: [
-      { id: "n1", nome: "Centelha", cd: 8, dmg: 7, tipo: "ataque", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "n2", nome: "Prece Menor", cd: 8, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "n3", nome: "Luz Sagrada", cd: 11, dmg: 13, tipo: "ataque", atributoDado: "FdV", reqNv: 2, custoSp: 1 },
-      { id: "n4", nome: "Milagre", cd: 12, curaD6: 3, tipo: "cura", atributoDado: "FdV", reqNv: 3, custoSp: 1 },
-      { id: "n5", nome: "Pilar de Fé", cd: 12, dmg: 19, tipo: "ataque", atributoDado: "INT", reqNv: 4, custoSp: 2 },
-      { id: "n6", nome: "Redenção", cd: 11, curaD6: 3, tipo: "cura", atributoDado: "FdV", reqNv: 5, custoSp: 2 }
-    ]
+    arvore: criarArvorePadrao("n", 7, "FdV", "FdV")
   },
   {
     id: "zara", nome: "Zara", raca: "Dracônica", tipoHeroi: "Conjuradora", sexo: "Fem.", idade: 23,
     busca: "Brasa Ancestral", comportamento: "Ousada", virtudesDefeitos: "Virtude: Determinação • Defeito: Temperamento",
     classe: "Feiticeira", rar: "SR", hpMax: 31,
     atributos: { FOR: 2, CON: 3, AGI: 3, DES: 3, INT: 5, FdV: 3, PER: 3, SOC: 3 },
-    arvore: [
-      { id: "z1", nome: "Chama Negra", cd: 8, dmg: 10, tipo: "ataque", atributoDado: "INT", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "z2", nome: "Sifão de Vida", cd: 10, curaD6: 1, tipo: "cura", atributoDado: "FdV", reqNv: 1, custoSp: 0, inicial: true },
-      { id: "z3", nome: "Explosão", cd: 11, dmg: 16, tipo: "ataque", atributoDado: "INT", reqNv: 2, custoSp: 1 },
-      { id: "z4", nome: "Meteoro", cd: 14, dmg: 24, tipo: "ataque", atributoDado: "INT", reqNv: 3, custoSp: 1 },
-      { id: "z5", nome: "Brasa Eterna", cd: 10, curaD6: 2, tipo: "cura", atributoDado: "FdV", reqNv: 4, custoSp: 2 },
-      { id: "z6", nome: "Inferno Astral", cd: 15, dmg: 31, tipo: "ataque", atributoDado: "INT", reqNv: 5, custoSp: 2 }
-    ]
+    arvore: criarArvorePadrao("z", 10, "INT", "FdV")
   }
 ];
 
@@ -204,14 +184,15 @@ function instanciarHeroi(base) {
     xp: 0,
     xpProx: 30,
     pe: 10,
-    sp: 1,
+    sp: 2,
     hpMax: base.hpMax,
     hp: base.hpMax,
     atributos: { ...base.atributos },
     bonusExtra: 0,
     arvore: base.arvore.map(s => ({ ...s })),
     desbloqueadas,
-    equipadas
+    equipadas,
+    noSelecionadoId: base.arvore[0]?.id || null
   };
 }
 
@@ -696,7 +677,7 @@ function renderSpriteSeguro(canvas, chave) {
   ctx.fillRect(36, 36, 56, 68);
 }
 
-// ====== ESTILOS DA FICHA DE RPG E DADO D6 (SEM SOBREPOSIÇÃO) ======
+// ====== ESTILOS DA FICHA RPG, ÁRVORE RAMIFICADA E DADO D6 ======
 function garantirEstilosRPG() {
   if (document.getElementById("estilo-ficha-rpg")) return;
   const style = document.createElement("style");
@@ -816,6 +797,78 @@ function garantirEstilosRPG() {
       grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)) !important;
       gap: 14px !important;
       align-items: start;
+    }
+    .arvore-layout {
+      display: grid;
+      grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .arvore-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .arvore-mapa {
+      position: relative;
+      height: 430px;
+      background: radial-gradient(circle at 50% 50%, #1d2642 0%, #0d1221 100%);
+      border: 1.5px solid #4cc9f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .arvore-ramo-label {
+      position: absolute;
+      bottom: 8px;
+      font-size: 10px;
+      letter-spacing: 0.7px;
+      color: #90e0ef;
+      font-weight: bold;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .arvore-no-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #8d99ae;
+      background: #161d31;
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .arvore-no-btn:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+    .arvore-no-btn.desbloqueado {
+      border-color: #4cc9f0;
+      background: #1b3b5c;
+    }
+    .arvore-no-btn.equipado {
+      border-color: #ffd166;
+      background: #2b4c3f;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.55);
+    }
+    .arvore-no-btn.selecionado {
+      outline: 3px solid #ffffff;
+    }
+    .arvore-inspetor {
+      background: #13192b;
+      border: 1.5px solid #3f4e75;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #f1f5f9;
     }
   `;
   document.head.appendChild(style);
@@ -1027,7 +1080,7 @@ function iniciarComPersonagem(indiceBase) {
   log(`${principal.nome} entrou na masmorra! Escolha uma habilidade para rolar o D20.`);
 }
 
-// ====== SISTEMA DE EVENTOS (COM FICHA QUANDO HÁ TESTE DE DADO) ======
+// ====== SISTEMA DE EVENTOS ======
 function sortearEventosParaTransicao(forcado = false) {
   let qtd = 0;
   if (forcado) {
@@ -1353,78 +1406,143 @@ function turnoInimigo() {
   });
 }
 
-// ====== ÁRVORE DE HABILIDADES E EQUIPAR ======
+// ====== ÁRVORE DE HABILIDADES RAMIFICADA (ESTILO DA IMAGEM) ======
 function abrirArvore() {
+  garantirEstilosRPG();
   const h = heroiAtual();
   if (!h) return;
-  const lista = document.getElementById("arvore-lista");
+
+  const container = document.getElementById("arvore-lista");
   document.getElementById("arvore-titulo").textContent = `Árvore de Habilidades • ${h.nome}`;
   document.getElementById("arvore-sub").textContent =
-    `NV. ${h.nv} • SP: ${h.sp} • FOR ${h.atributos.FOR} / DES ${h.atributos.DES} / INT ${h.atributos.INT} / FdV ${h.atributos.FdV}`;
-  lista.innerHTML = "";
+    `NV. ${h.nv} • SP Disponíveis: ${h.sp} • Equipados: ${h.equipadas.length}/4`;
+
+  if (!h.noSelecionadoId || !h.arvore.some(n => n.id === h.noSelecionadoId)) {
+    h.noSelecionadoId = h.arvore[0]?.id || null;
+  }
+
+  container.innerHTML = "";
+  const layout = document.createElement("div");
+  layout.className = "arvore-layout";
+
+  const mapa = document.createElement("div");
+  mapa.className = "arvore-mapa";
+
+  const svgLinhas = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svgLinhas.setAttribute("viewBox", "0 0 100 100");
+  svgLinhas.setAttribute("preserveAspectRatio", "none");
+  svgLinhas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;";
 
   h.arvore.forEach(sk => {
+    if (!sk.reqId) return;
+    const pai = h.arvore.find(p => p.id === sk.reqId);
+    if (!pai) return;
+    const linha = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    linha.setAttribute("x1", String(pai.x));
+    linha.setAttribute("y1", String(pai.y));
+    linha.setAttribute("x2", String(sk.x));
+    linha.setAttribute("y2", String(sk.y));
+    const ativo = h.desbloqueadas.includes(sk.id);
+    linha.setAttribute("stroke", ativo ? "#4cc9f0" : "rgba(148, 163, 184, 0.35)");
+    linha.setAttribute("stroke-width", ativo ? "1.1" : "0.75");
+    svgLinhas.appendChild(linha);
+  });
+  mapa.appendChild(svgLinhas);
+
+  [
+    { rotulo: "OFENSIVO", x: 18 },
+    { rotulo: "MÍSTICO", x: 50 },
+    { rotulo: "TÁTICO", x: 82 }
+  ].forEach(r => {
+    const lbl = document.createElement("div");
+    lbl.className = "arvore-ramo-label";
+    lbl.style.left = `${r.x}%`;
+    lbl.textContent = r.rotulo;
+    mapa.appendChild(lbl);
+  });
+
+  h.arvore.forEach((sk, idx) => {
     const desbloq = h.desbloqueadas.includes(sk.id);
     const equip = h.equipadas.includes(sk.id);
-    const podeAprender = !desbloq && h.nv >= sk.reqNv && h.sp >= sk.custoSp;
+    const sel = h.noSelecionadoId === sk.id;
 
-    const card = document.createElement("div");
-    card.className = `node-card ${equip ? "equipada" : desbloq ? "desbloqueada" : "bloqueada"}`;
-
-    const poderTxt = sk.tipo === "cura" ? `CURA ${sk.curaD6 || 1}d6 + ${sk.atributoDado || "FdV"}` : `DANO ${sk.dmg} + ${sk.atributoDado}`;
-    const statusTxt = !desbloq
-      ? `Req: Nv.${sk.reqNv} &bull; Custo: ${sk.custoSp} SP`
-      : equip
-      ? `EQUIPADA NA BATALHA`
-      : `DESBLOQUEADA (Não equipada)`;
-
-    const btn = document.createElement("button");
-    btn.className = "btn node-btn";
-
-    if (!desbloq) {
-      btn.textContent = podeAprender ? `Aprender (${sk.custoSp} SP)` : `Bloqueada (Nv.${sk.reqNv})`;
-      btn.disabled = !podeAprender;
-      btn.onclick = () => {
-        h.sp -= sk.custoSp;
-        h.desbloqueadas.push(sk.id);
-        if (h.equipadas.length < 4) h.equipadas.push(sk.id);
-        tocarSom("critico");
-        log(`${h.nome} aprendeu ${sk.nome}!`);
-        atualizarUI();
-        abrirArvore();
-      };
-    } else if (equip) {
-      btn.textContent = "Desequipar";
-      btn.disabled = h.equipadas.length <= 1;
-      btn.onclick = () => {
-        h.equipadas = h.equipadas.filter(id => id !== sk.id);
-        tocarSom("dado");
-        atualizarUI();
-        abrirArvore();
-      };
-    } else {
-      btn.textContent = "Equipar";
-      btn.disabled = h.equipadas.length >= 4;
-      btn.onclick = () => {
-        h.equipadas.push(sk.id);
-        tocarSom("cura");
-        atualizarUI();
-        abrirArvore();
-      };
-    }
-
-    card.innerHTML = `
-      <div>
-        <div class="node-topo">
-          <span class="node-nome">${sk.nome}</span>
-          <span class="skill-badge">CD ${sk.cd}</span>
-        </div>
-        <div class="node-req">${poderTxt} &bull; ${statusTxt}</div>
-      </div>
-    `;
-    card.appendChild(btn);
-    lista.appendChild(card);
+    const btnNo = document.createElement("button");
+    btnNo.type = "button";
+    btnNo.className = `arvore-no-btn ${equip ? "equipado" : desbloq ? "desbloqueado" : ""} ${sel ? "selecionado" : ""}`;
+    btnNo.style.left = `${sk.x}%`;
+    btnNo.style.top = `${sk.y}%`;
+    btnNo.textContent = String(idx + 1);
+    btnNo.title = sk.nome;
+    btnNo.onclick = () => {
+      h.noSelecionadoId = sk.id;
+      abrirArvore();
+    };
+    mapa.appendChild(btnNo);
   });
+
+  const inspetor = document.createElement("div");
+  inspetor.className = "arvore-inspetor";
+  const skSel = h.arvore.find(n => n.id === h.noSelecionadoId) || h.arvore[0];
+  const desbloqSel = h.desbloqueadas.includes(skSel.id);
+  const equipSel = h.equipadas.includes(skSel.id);
+  const temReq = !skSel.reqId || h.desbloqueadas.includes(skSel.reqId);
+  const podeAprender = !desbloqSel && temReq && h.nv >= skSel.reqNv && h.sp >= skSel.custoSp;
+  const paiSel = skSel.reqId ? h.arvore.find(n => n.id === skSel.reqId) : null;
+
+  const poderTxt = skSel.tipo === "cura"
+    ? `CURA ${skSel.curaD6 || 1}d6 + ${skSel.atributoDado || "FdV"}`
+    : `DANO ${skSel.dmg} + ${skSel.atributoDado}`;
+
+  inspetor.innerHTML = `
+    <div style="font-size:11px;color:#90e0ef;font-weight:bold;">RAMO ${skSel.ramo} • CD ${skSel.cd}</div>
+    <h3 style="margin:0;color:#ffd166;font-size:18px;">${skSel.nome}</h3>
+    <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.45;">${skSel.desc}</p>
+    <div style="font-size:12px;background:rgba(255,255,255,0.05);padding:8px;border-radius:6px;line-height:1.5;">
+      <div><b>Efeito:</b> ${poderTxt}</div>
+      <div><b>Requisito:</b> Nv.${skSel.reqNv}${paiSel ? ` • Poder: ${paiSel.nome}` : ""}</div>
+      <div><b>Custo:</b> ${skSel.custoSp} SP</div>
+      <div><b>Status:</b> ${equipSel ? "Equipado na batalha" : desbloqSel ? "Desbloqueado" : "Bloqueado"}</div>
+    </div>
+  `;
+
+  const acaoBtn = document.createElement("button");
+  acaoBtn.className = "btn";
+  if (!desbloqSel) {
+    acaoBtn.textContent = podeAprender ? `Aprender Poder (${skSel.custoSp} SP)` : `Requisito Pendente (Nv.${skSel.reqNv})`;
+    acaoBtn.disabled = !podeAprender;
+    acaoBtn.onclick = () => {
+      h.sp -= skSel.custoSp;
+      h.desbloqueadas.push(skSel.id);
+      if (h.equipadas.length < 4) h.equipadas.push(skSel.id);
+      tocarSom("critico");
+      log(`${h.nome} aprendeu ${skSel.nome}!`);
+      atualizarUI();
+      abrirArvore();
+    };
+  } else if (equipSel) {
+    acaoBtn.textContent = "Desequipar da Batalha";
+    acaoBtn.disabled = h.equipadas.length <= 1;
+    acaoBtn.onclick = () => {
+      h.equipadas = h.equipadas.filter(id => id !== skSel.id);
+      tocarSom("dado");
+      atualizarUI();
+      abrirArvore();
+    };
+  } else {
+    acaoBtn.textContent = "Equipar na Batalha";
+    acaoBtn.disabled = h.equipadas.length >= 4;
+    acaoBtn.onclick = () => {
+      h.equipadas.push(skSel.id);
+      tocarSom("cura");
+      atualizarUI();
+      abrirArvore();
+    };
+  }
+
+  inspetor.appendChild(acaoBtn);
+  layout.appendChild(mapa);
+  layout.appendChild(inspetor);
+  container.appendChild(layout);
 
   document.getElementById("modal-arvore").classList.remove("oculto");
 }
