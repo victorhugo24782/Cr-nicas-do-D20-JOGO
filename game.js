@@ -66,10 +66,6 @@ function toggleSom() {
 }
 
 // ====== ATRIBUTOS E PERSONAGENS ======
-// FOR: bônus em D20 de ataque físico/fuga e dano
-// DES: bônus em D20 de agilidade/fuga e precisão
-// INT: bônus em D20 mágico e testes de evento/arcano
-// SAB: bônus em D20 de percepção/eventos e D6 de cura
 const POOL_HEROIS = [
   {
     id: "kaguya", nome: "Kaguya", classe: "Maga Astral", rar: "SR", hpMax: 32,
@@ -224,12 +220,15 @@ const CATALOGO_EVENTOS = [
     titulo: "Santuário da Aurora",
     desc: "Uma fonte cristalina emana luz suave e restaura o fôlego de quem se aproxima.",
     opcoes: [
-      { texto: "Beber da fonte (Rola 1d6 + SAB de cura)", acao: (st) => {
+      { texto: "Beber da fonte (Rola D6 + SAB de cura)", acao: (st, done) => {
         const h = heroiAtual();
         const d6 = rolarD6(1);
         const cura = d6.soma + modAtributo(h, "SAB");
-        h.hp = Math.min(h.hpMax, h.hp + cura);
-        return `${h.nome} rolou D6 [${d6.soma}] + SAB e curou ${cura} HP!`;
+        rolarD6Animado(d6.rolagens, cura, () => {
+          h.hp = Math.min(h.hpMax, h.hp + cura);
+          done(`${h.nome} rolou D6 [${d6.soma}] + SAB e curou ${cura} HP!`);
+        });
+        return null;
       }},
       { texto: "Deixar 20G de oferenda (+25 XP)", acao: (st) => {
         if (st.ouro < 20) return "Sem 20G para oferenda.";
@@ -276,7 +275,7 @@ const CATALOGO_EVENTOS = [
     titulo: "Atalho Após a Fuga",
     desc: "Ao fugir do combate, você encontrou um desvio estreito com uma escolha rápida.",
     opcoes: [
-      { texto: " vasculhar destroços (D20 + DES, CD 10)", acao: (st) => {
+      { texto: "Vasculhar destroços (D20 + DES, CD 10)", acao: (st) => {
         const h = heroiAtual();
         const d20 = Math.floor(Math.random() * 20) + 1;
         const tot = d20 + modAtributo(h, "DES");
@@ -286,11 +285,14 @@ const CATALOGO_EVENTOS = [
         }
         return `Nada encontrado (${tot}) antes de sair do atalho.`;
       }},
-      { texto: "Recuperar fôlego (Cura 1d6 HP)", acao: () => {
+      { texto: "Recuperar fôlego (Rola D6 de cura)", acao: (st, done) => {
         const h = heroiAtual();
         const d6 = rolarD6(1);
-        h.hp = Math.min(h.hpMax, h.hp + d6.soma);
-        return `${h.nome} descansou no atalho e recuperou ${d6.soma} HP (D6: ${d6.soma}).`;
+        rolarD6Animado(d6.rolagens, d6.soma, () => {
+          h.hp = Math.min(h.hpMax, h.hp + d6.soma);
+          done(`${h.nome} descansou no atalho e recuperou ${d6.soma} HP (D6: ${d6.soma}).`);
+        });
+        return null;
       }}
     ]
   },
@@ -299,7 +301,7 @@ const CATALOGO_EVENTOS = [
     titulo: "Monólito das Estrelas",
     desc: "Símbolos brilhantes gravados na pedra reagem à sua mente.",
     opcoes: [
-      { texto: "Tocar o monólito (D20 + SAB, CD 12)", acao: (st) => {
+      { texto: "Tocar o monólito (D20 + SAB, CD 12)", acao: () => {
         const h = heroiAtual();
         const d20 = Math.floor(Math.random() * 20) + 1;
         const tot = d20 + modAtributo(h, "SAB");
@@ -340,16 +342,20 @@ const CATALOGO_EVENTOS = [
     titulo: "Bosque de Cogumelos",
     desc: "Cogumelos azulados crescem em círculo no chão úmido.",
     opcoes: [
-      { texto: "Comer um cogumelo (Rola 1d6: 1-2 dano, 3-6 cura)", acao: () => {
+      { texto: "Comer um cogumelo (Rola D6: 1-2 dano, 3-6 cura)", acao: (st, done) => {
         const h = heroiAtual();
         const d6 = rolarD6(1);
-        if (d6.soma <= 2) {
-          h.hp = Math.max(1, h.hp - 5);
-          return `D6 [${d6.soma}]: O cogumelo era amargo! -5 HP.`;
-        }
-        const cura = d6.soma * 2;
-        h.hp = Math.min(h.hpMax, h.hp + cura);
-        return `D6 [${d6.soma}]: Delicioso! ${h.nome} recuperou ${cura} HP!`;
+        const cura = d6.soma <= 2 ? 0 : d6.soma * 2;
+        rolarD6Animado(d6.rolagens, cura, () => {
+          if (d6.soma <= 2) {
+            h.hp = Math.max(1, h.hp - 5);
+            done(`D6 [${d6.soma}]: O cogumelo era amargo! -5 HP.`);
+          } else {
+            h.hp = Math.min(h.hpMax, h.hp + cura);
+            done(`D6 [${d6.soma}]: Delicioso! ${h.nome} recuperou ${cura} HP!`);
+          }
+        });
+        return null;
       }},
       { texto: "Colher esporos (Ganha +30G)", acao: (st) => {
         st.ouro += 30;
@@ -380,7 +386,7 @@ const CATALOGO_EVENTOS = [
     titulo: "Ponte Sobre o Abismo",
     desc: "Tábuas antigas rangem sobre uma fenda profunda.",
     opcoes: [
-      { texto: "Atravessar correndo (D20 + DES, CD 10)", acao: (st) => {
+      { texto: "Atravessar correndo (D20 + DES, CD 10)", acao: () => {
         const h = heroiAtual();
         const d20 = Math.floor(Math.random() * 20) + 1;
         const tot = d20 + modAtributo(h, "DES");
@@ -461,12 +467,15 @@ const CATALOGO_EVENTOS = [
         st.ouro += 55;
         return "Você recolheu +55G entre os suprimentos.";
       }},
-      { texto: "Pegar ervas medicinais (Cura 1d6 + 4 HP)", acao: () => {
+      { texto: "Pegar ervas medicinais (Rola D6 + 4 de cura)", acao: (st, done) => {
         const h = heroiAtual();
         const d6 = rolarD6(1);
         const cura = d6.soma + 4;
-        h.hp = Math.min(h.hpMax, h.hp + cura);
-        return `D6 [${d6.soma}] + 4: ${h.nome} recuperou ${cura} HP!`;
+        rolarD6Animado(d6.rolagens, cura, () => {
+          h.hp = Math.min(h.hpMax, h.hp + cura);
+          done(`D6 [${d6.soma}] + 4: ${h.nome} recuperou ${cura} HP!`);
+        });
+        return null;
       }}
     ]
   },
@@ -489,7 +498,7 @@ const CATALOGO_EVENTOS = [
     titulo: "Estátuas Gêmeas",
     desc: "Duas estátuas seguram uma lâmina e um cálice.",
     opcoes: [
-      { texto: "Tocar a lâmina (+4 ataque no próximo/bônus XP)", acao: () => {
+      { texto: "Tocar a lâmina (+22 XP)", acao: () => {
         const h = heroiAtual();
         ganharXp(h, 22);
         return `A lâmina brilhou! ${h.nome} ganhou +22 XP.`;
@@ -547,12 +556,15 @@ const CATALOGO_EVENTOS = [
     titulo: "Cristal Ressonante",
     desc: "Um cristal flutua emitindo um som calmo.",
     opcoes: [
-      { texto: "Sintonizar energia (Cura 1d6 + SAB HP)", acao: () => {
+      { texto: "Sintonizar energia (Rola D6 + SAB de cura)", acao: (st, done) => {
         const h = heroiAtual();
         const d6 = rolarD6(1);
         const cura = d6.soma + modAtributo(h, "SAB");
-        h.hp = Math.min(h.hpMax, h.hp + cura);
-        return `Cristal ressoou (D6 ${d6.soma} + SAB): +${cura} HP!`;
+        rolarD6Animado(d6.rolagens, cura, () => {
+          h.hp = Math.min(h.hpMax, h.hp + cura);
+          done(`Cristal ressoou (D6 ${d6.soma} + SAB): +${cura} HP!`);
+        });
+        return null;
       }},
       { texto: "Coletar lasca brilhante (+45G)", acao: (st) => {
         st.ouro += 45;
@@ -635,7 +647,198 @@ function renderSpriteSeguro(canvas, chave) {
   ctx.fillRect(36, 36, 56, 68);
 }
 
-// ====== MENU INICIAL DE ESCOLHA DO PERSONAGEM PRINCIPAL ======
+// ====== DADO D6 AZUL ANIMADO PARA CURA ======
+function garantirEstilosD6() {
+  if (document.getElementById("estilo-d6-cura")) return;
+  const style = document.createElement("style");
+  style.id = "estilo-d6-cura";
+  style.textContent = `
+    @keyframes giroD6Cura {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.12); }
+      50% { transform: rotate(18deg) scale(1.16); }
+      75% { transform: rotate(-10deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .d6-animando {
+      animation: giroD6Cura 0.55s ease-in-out infinite;
+    }
+    .ficha-personagem {
+      background: linear-gradient(180deg, #251a3b 0%, #171026 100%);
+      border: 1.5px solid #6b529c;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .ficha-cabecalho {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding-bottom: 8px;
+    }
+    .ficha-atributos {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .ficha-attr-box {
+      background: rgba(10, 7, 18, 0.65);
+      border: 1px solid rgba(144, 224, 239, 0.25);
+      border-radius: 6px;
+      padding: 4px 2px;
+      font-size: 11px;
+    }
+    .ficha-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .ficha-skill-pill {
+      background: rgba(72, 202, 228, 0.14);
+      border: 1px solid rgba(72, 202, 228, 0.35);
+      color: #caf0f8;
+      border-radius: 999px;
+      padding: 2px 7px;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function garantirModalD6() {
+  garantirEstilosD6();
+  if (document.getElementById("modal-d6-cura")) return;
+  const box = document.createElement("div");
+  box.id = "modal-d6-cura";
+  box.style.cssText = `
+    position:fixed;right:18px;bottom:18px;z-index:9995;
+    background:#131b33;border:2px solid #4cc9f0;border-radius:12px;
+    padding:12px 14px;display:none;align-items:center;gap:12px;
+    box-shadow:0 10px 28px rgba(0,0,0,0.65);color:#fff;
+  `;
+  box.innerHTML = `
+    <div id="d6-cubo-visual" style="
+      width:54px;height:54px;border-radius:11px;
+      background:radial-gradient(circle at 28% 24%, #64b5f6 0%, #1976d2 48%, #0d2b6b 100%);
+      border:2px solid #90caf9;display:flex;align-items:center;justify-content:center;
+      font-size:24px;font-weight:800;color:#ffffff;text-shadow:0 2px 4px rgba(0,0,0,0.7);
+      user-select:none;
+    ">6</div>
+    <div>
+      <div style="font-size:11px;letter-spacing:0.6px;color:#90caf9;font-weight:bold;">DADO D6 • CURA</div>
+      <div id="d6-detalhe-texto" style="font-size:13px;font-weight:600;margin-top:2px;">Rolando D6...</div>
+    </div>
+  `;
+  document.body.appendChild(box);
+}
+
+function rolarD6Animado(rolagens, totalCura, aoConcluir) {
+  garantirModalD6();
+  const modal = document.getElementById("modal-d6-cura");
+  const cubo = document.getElementById("d6-cubo-visual");
+  const detalhe = document.getElementById("d6-detalhe-texto");
+
+  modal.style.display = "flex";
+  cubo.classList.add("d6-animando");
+  detalhe.textContent = "Rolando dado de cura...";
+  tocarSom("dado");
+
+  let passos = 0;
+  const timer = setInterval(() => {
+    cubo.textContent = String(Math.floor(Math.random() * 6) + 1);
+    passos++;
+    if (passos >= 9) {
+      clearInterval(timer);
+      cubo.classList.remove("d6-animando");
+      const ultimo = rolagens[rolagens.length - 1] || 6;
+      cubo.textContent = String(ultimo);
+      detalhe.textContent = `D6: [${rolagens.join(" + ")}] • Total: +${totalCura} HP`;
+      tocarSom("cura");
+      setTimeout(() => {
+        modal.style.display = "none";
+        if (typeof aoConcluir === "function") aoConcluir();
+      }, 750);
+    }
+  }, 65);
+}
+
+// ====== FICHAS COMPLETAS DE PERSONAGEM ======
+function criarElementoFicha(heroi, opcoes = {}) {
+  garantirEstilosD6();
+  const ficha = document.createElement("div");
+  ficha.className = "ficha-personagem";
+  if (opcoes.ativo) {
+    ficha.style.borderColor = "#ffd166";
+  }
+
+  const cab = document.createElement("div");
+  cab.className = "ficha-cabecalho";
+
+  const cv = document.createElement("canvas");
+  cv.width = 128;
+  cv.height = 128;
+  cv.style.cssText = "width:74px;height:74px;border-radius:8px;background:#100b1a;image-rendering:pixelated;flex-shrink:0;";
+  renderSpriteSeguro(cv, heroi.id);
+
+  const a = heroi.atributos || { FOR: 1, DES: 1, INT: 1, SAB: 1 };
+  const dadosCab = document.createElement("div");
+  dadosCab.style.flex = "1";
+  dadosCab.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <strong style="font-size:15px;color:#ffd166;">${heroi.nome}</strong>
+      <span class="rar-tag rar-${heroi.rar}">${heroi.rar}</span>
+    </div>
+    <div style="font-size:12px;color:#cfc6e6;">${heroi.classe} • Nv.${heroi.nv || 1}</div>
+    <div style="font-size:12px;color:#72efdd;margin-top:2px;">HP: ${heroi.hp}/${heroi.hpMax} ${heroi.sp !== undefined ? `• SP: ${heroi.sp}` : ""}</div>
+  `;
+
+  cab.appendChild(cv);
+  cab.appendChild(dadosCab);
+
+  const attrsGrid = document.createElement("div");
+  attrsGrid.className = "ficha-atributos";
+  ["FOR", "DES", "INT", "SAB"].forEach(chave => {
+    const val = a[chave] || 1;
+    const mod = Math.max(0, val - 1);
+    const box = document.createElement("div");
+    box.className = "ficha-attr-box";
+    box.innerHTML = `<div style="color:#b8add4;">${chave}</div><div style="font-size:13px;font-weight:bold;color:#fff;">${val} <span style="color:#90e0ef;font-size:10px;">(+${mod})</span></div>`;
+    attrsGrid.appendChild(box);
+  });
+
+  const skillsBox = document.createElement("div");
+  skillsBox.className = "ficha-skills";
+  const iniciais = (heroi.equipadas || heroi.arvore.filter(s => s.inicial).map(s => s.id))
+    .map(id => heroi.arvore.find(s => s.id === id))
+    .filter(Boolean);
+  iniciais.forEach(sk => {
+    const pill = document.createElement("span");
+    pill.className = "ficha-skill-pill";
+    pill.textContent = sk.tipo === "cura" ? `${sk.nome} (${sk.curaD6 || 1}d6)` : `${sk.nome} (${sk.atributoDado})`;
+    skillsBox.appendChild(pill);
+  });
+
+  ficha.appendChild(cab);
+  ficha.appendChild(attrsGrid);
+  ficha.appendChild(skillsBox);
+
+  if (opcoes.textoBotao && typeof opcoes.onSelecionar === "function") {
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = opcoes.textoBotao;
+    btn.onclick = opcoes.onSelecionar;
+    ficha.appendChild(btn);
+  }
+
+  return ficha;
+}
+
+// ====== MENU INICIAL COM FICHAS DE PERSONAGEM ======
 function garantirModalSelecao() {
   if (document.getElementById("modal-selecao-inicial")) return;
   const overlay = document.createElement("div");
@@ -645,12 +848,12 @@ function garantirModalSelecao() {
     display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit;
   `;
   overlay.innerHTML = `
-    <div style="background:#181126;border:2px solid #f4c95d;border-radius:10px;max-width:860px;width:100%;padding:20px;color:#fff;max-height:90vh;overflow:auto;">
-      <h2 style="margin:0 0 6px 0;color:#f4c95d;">Escolha Seu Personagem Principal</h2>
+    <div style="background:#181126;border:2px solid #f4c95d;border-radius:10px;max-width:920px;width:100%;padding:20px;color:#fff;max-height:90vh;overflow:auto;">
+      <h2 style="margin:0 0 6px 0;color:#f4c95d;">Ficha Inicial • Escolha Seu Personagem Principal</h2>
       <p style="margin:0 0 14px 0;font-size:13px;color:#cfc6e6;">
-        Atributos somam nos dados: <b>FOR</b> (ataque físico/fuga), <b>DES</b> (agilidade/fuga), <b>INT</b> (magia/runas), <b>SAB</b> (cura D6/percepção).
+        <b>FOR</b> (ataque/fuga), <b>DES</b> (agilidade/fuga), <b>INT</b> (magia/runas), <b>SAB</b> (cura D6/percepção).
       </p>
-      <div id="grid-selecao-inicial" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;"></div>
+      <div id="grid-selecao-inicial" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;"></div>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -663,34 +866,11 @@ function abrirSelecaoInicial() {
   grid.innerHTML = "";
 
   POOL_HEROIS.forEach((base, i) => {
-    const card = document.createElement("div");
-    card.style.cssText = "background:#231938;border:1px solid #594482;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;";
-    const cv = document.createElement("canvas");
-    cv.width = 128;
-    cv.height = 128;
-    cv.style.cssText = "width:96px;height:96px;margin:0 auto;image-rendering:pixelated;";
-    renderSpriteSeguro(cv, base.id);
-
-    const a = base.atributos;
-    const info = document.createElement("div");
-    info.innerHTML = `
-      <div style="font-weight:bold;font-size:15px;color:#ffd166;">${base.nome} <span style="font-size:11px;opacity:0.85;">(${base.rar})</span></div>
-      <div style="font-size:12px;color:#b8add4;margin-bottom:6px;">${base.classe} • HP ${base.hpMax}</div>
-      <div style="font-size:12px;line-height:1.45;">
-        FOR: <b>${a.FOR}</b> (+${Math.max(0, a.FOR - 1)}) • DES: <b>${a.DES}</b> (+${Math.max(0, a.DES - 1)})<br>
-        INT: <b>${a.INT}</b> (+${Math.max(0, a.INT - 1)}) • SAB: <b>${a.SAB}</b> (+${Math.max(0, a.SAB - 1)})
-      </div>
-    `;
-
-    const btn = document.createElement("button");
-    btn.className = "btn";
-    btn.textContent = `Escolher ${base.nome}`;
-    btn.onclick = () => iniciarComPersonagem(i);
-
-    card.appendChild(cv);
-    card.appendChild(info);
-    card.appendChild(btn);
-    grid.appendChild(card);
+    const ficha = criarElementoFicha(base, {
+      textoBotao: `Escolher ${base.nome}`,
+      onSelecionar: () => iniciarComPersonagem(i)
+    });
+    grid.appendChild(ficha);
   });
 
   overlay.style.display = "flex";
@@ -716,7 +896,6 @@ function iniciarComPersonagem(indiceBase) {
 
 // ====== SISTEMA DE EVENTOS (QUANTIDADE VARIÁVEL: 0 A 2) ======
 function sortearEventosParaTransicao(forcado = false) {
-  // Quantidade variável: em alguns andares vêm 0 eventos, em outros 1 ou 2
   let qtd = 0;
   if (forcado) {
     qtd = 1;
@@ -771,12 +950,17 @@ function processarProximoEventoOuInimigo() {
       btn.className = "btn";
       btn.textContent = op.texto;
       btn.onclick = () => {
-        const msg = op.acao(estado);
-        tocarSom("cura");
-        log(msg);
-        atualizarUI();
-        overlay.style.display = "none";
-        processarProximoEventoOuInimigo();
+        const finalizar = (msg) => {
+          log(msg);
+          atualizarUI();
+          overlay.style.display = "none";
+          processarProximoEventoOuInimigo();
+        };
+        const res = op.acao(estado, finalizar);
+        if (typeof res === "string") {
+          tocarSom("cura");
+          finalizar(res);
+        }
       };
       opcoesBox.appendChild(btn);
     });
@@ -893,6 +1077,27 @@ function ganharXp(heroi, qtdXp) {
   return subiu;
 }
 
+function finalizarAposTurnoHeroi(h) {
+  atualizarUI();
+  if (estado.inimigo.hp <= 0) {
+    const ouroGanho = estado.inimigo.ouro;
+    const xpGanho = estado.inimigo.xp;
+    estado.ouro += ouroGanho;
+    estado.nivel++;
+    const subiu = ganharXp(h, xpGanho);
+    sortearEventosParaTransicao(false);
+    log(
+      subiu
+        ? `Vitória! +${ouroGanho}G e +${xpGanho} XP! ${h.nome} subiu para o Nv.${h.nv} (+1 SP)!`
+        : `Vitória! +${ouroGanho}G e +${xpGanho} XP! Avançando para o Andar ${estado.nivel}...`
+    );
+    atualizarUI();
+    setTimeout(() => { processarProximoEventoOuInimigo(); }, 1300);
+  } else {
+    setTimeout(turnoInimigo, 950);
+  }
+}
+
 function usarSkill(i) {
   if (!estado.turno || !estado.jogoIniciado) return;
   const h = heroiAtual();
@@ -915,9 +1120,12 @@ function usarSkill(i) {
         const qtdDados = (s.curaD6 || 1) * (d === 20 ? 2 : 1);
         const d6 = rolarD6(qtdDados);
         const val = d6.soma + modAtributo(h, "SAB") + (h.bonusExtra || 0);
-        h.hp = Math.min(h.hpMax, h.hp + val);
-        tocarSom("cura");
-        log(`${h.nome} usou ${s.nome} (D6: ${d6.rolagens.join("+")} + SAB) e curou ${val} HP!`);
+        rolarD6Animado(d6.rolagens, val, () => {
+          h.hp = Math.min(h.hpMax, h.hp + val);
+          log(`${h.nome} usou ${s.nome} (D6: ${d6.rolagens.join("+")} + SAB) e curou ${val} HP!`);
+          finalizarAposTurnoHeroi(h);
+        });
+        return;
       } else {
         const extraAttr = modAtributo(h, s.atributoDado || "FOR");
         const val = (d === 20 ? s.dmg * 2 : s.dmg) + extraAttr;
@@ -930,25 +1138,7 @@ function usarSkill(i) {
       tocarSom("falha");
       log(`${h.nome} falhou em ${s.nome} (tirou ${tot}, precisava de CD ${s.cd}).`);
     }
-    atualizarUI();
-
-    if (estado.inimigo.hp <= 0) {
-      const ouroGanho = estado.inimigo.ouro;
-      const xpGanho = estado.inimigo.xp;
-      estado.ouro += ouroGanho;
-      estado.nivel++;
-      const subiu = ganharXp(h, xpGanho);
-      sortearEventosParaTransicao(false);
-      log(
-        subiu
-          ? `Vitória! +${ouroGanho}G e +${xpGanho} XP! ${h.nome} subiu para o Nv.${h.nv} (+1 SP)!`
-          : `Vitória! +${ouroGanho}G e +${xpGanho} XP! Avançando para o Andar ${estado.nivel}...`
-      );
-      atualizarUI();
-      setTimeout(() => { processarProximoEventoOuInimigo(); }, 1300);
-    } else {
-      setTimeout(turnoInimigo, 950);
-    }
+    finalizarAposTurnoHeroi(h);
   });
 }
 
@@ -1087,7 +1277,7 @@ function abrirArvore() {
   document.getElementById("modal-arvore").classList.remove("oculto");
 }
 
-// ====== GACHA E EQUIPE ======
+// ====== GACHA E FICHAS DA EQUIPE ======
 function abrirGacha() { document.getElementById("modal-gacha").classList.remove("oculto"); }
 function fecharModal(id) { document.getElementById(id).classList.add("oculto"); }
 
@@ -1112,18 +1302,8 @@ function invocar(qtd) {
     if (rar === "SSR") temSSR = true;
     estado.equipe.push(novoHeroi);
 
-    const card = document.createElement("div");
-    card.className = `char-card ${rar.toLowerCase()}`;
-    const cv = document.createElement("canvas");
-    cv.width = 128;
-    cv.height = 128;
-    card.appendChild(cv);
-    card.insertAdjacentHTML("beforeend", `
-      <div class="rar-tag rar-${rar}">${rar}</div>
-      <div class="c-nome">${novoHeroi.nome}</div>
-      <div class="c-sub">${novoHeroi.classe}</div>`);
-    box.appendChild(card);
-    renderSpriteSeguro(cv, novoHeroi.id);
+    const ficha = criarElementoFicha(novoHeroi);
+    box.appendChild(ficha);
   }
 
   tocarSom(temSSR ? "critico" : "cura");
@@ -1134,24 +1314,17 @@ function abrirEquipe() {
   const lista = document.getElementById("lista-equipe");
   lista.innerHTML = "";
   estado.equipe.forEach((p, i) => {
-    const card = document.createElement("div");
-    card.className = `char-card ${p.rar.toLowerCase()} ${i === estado.idx ? "ativo" : ""}`;
-    const cv = document.createElement("canvas");
-    cv.width = 128;
-    cv.height = 128;
-    card.appendChild(cv);
-    card.insertAdjacentHTML("beforeend", `
-      <div class="rar-tag rar-${p.rar}">${p.rar}</div>
-      <div class="c-nome">${p.nome}</div>
-      <div class="c-sub">NV.${p.nv} &bull; ${p.classe}<br>HP ${p.hp}/${p.hpMax}</div>`);
-    card.onclick = () => {
-      estado.idx = i;
-      fecharModal("modal-equipe");
-      atualizarUI();
-      log(`${p.nome} (Nv.${p.nv} • ${p.classe}) entrou em campo!`);
-    };
-    lista.appendChild(card);
-    renderSpriteSeguro(cv, p.id);
+    const ficha = criarElementoFicha(p, {
+      ativo: i === estado.idx,
+      textoBotao: i === estado.idx ? "Em Campo" : "Colocar em Campo",
+      onSelecionar: () => {
+        estado.idx = i;
+        fecharModal("modal-equipe");
+        atualizarUI();
+        log(`${p.nome} (Nv.${p.nv} • ${p.classe}) entrou em campo!`);
+      }
+    });
+    lista.appendChild(ficha);
   });
   document.getElementById("modal-equipe").classList.remove("oculto");
 }
