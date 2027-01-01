@@ -4,61 +4,65 @@ const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
 
 function tocarSom(tipo) {
-  if (!somAtivo) return;
-  if (!audioCtx) audioCtx = new AudioCtx();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  const t = audioCtx.currentTime;
+  if (!somAtivo || !AudioCtx) return;
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const t = audioCtx.currentTime;
 
-  if (tipo === "dado") {
-    osc.type = "square";
-    osc.frequency.setValueAtTime(240, t);
-    osc.frequency.exponentialRampToValueAtTime(520, t + 0.12);
-    gain.gain.setValueAtTime(0.06, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-    osc.start(t);
-    osc.stop(t + 0.13);
-  } else if (tipo === "critico") {
-    osc.type = "square";
-    osc.frequency.setValueAtTime(523, t);
-    osc.frequency.setValueAtTime(659, t + 0.07);
-    osc.frequency.setValueAtTime(784, t + 0.14);
-    gain.gain.setValueAtTime(0.1, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-    osc.start(t);
-    osc.stop(t + 0.32);
-  } else if (tipo === "acerto") {
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(190, t);
-    osc.frequency.exponentialRampToValueAtTime(65, t + 0.16);
-    gain.gain.setValueAtTime(0.14, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-    osc.start(t);
-    osc.stop(t + 0.18);
-  } else if (tipo === "cura") {
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(380, t);
-    osc.frequency.exponentialRampToValueAtTime(780, t + 0.25);
-    gain.gain.setValueAtTime(0.12, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
-    osc.start(t);
-    osc.stop(t + 0.27);
-  } else {
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(170, t);
-    osc.frequency.linearRampToValueAtTime(90, t + 0.22);
-    gain.gain.setValueAtTime(0.08, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-    osc.start(t);
-    osc.stop(t + 0.24);
-  }
+    if (tipo === "dado") {
+      osc.type = "square";
+      osc.frequency.setValueAtTime(240, t);
+      osc.frequency.exponentialRampToValueAtTime(520, t + 0.12);
+      gain.gain.setValueAtTime(0.06, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    } else if (tipo === "critico") {
+      osc.type = "square";
+      osc.frequency.setValueAtTime(523, t);
+      osc.frequency.setValueAtTime(659, t + 0.07);
+      osc.frequency.setValueAtTime(784, t + 0.14);
+      gain.gain.setValueAtTime(0.1, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      osc.start(t);
+      osc.stop(t + 0.32);
+    } else if (tipo === "acerto") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190, t);
+      osc.frequency.exponentialRampToValueAtTime(65, t + 0.16);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.start(t);
+      osc.stop(t + 0.18);
+    } else if (tipo === "cura") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(380, t);
+      osc.frequency.exponentialRampToValueAtTime(780, t + 0.25);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
+      osc.start(t);
+      osc.stop(t + 0.27);
+    } else {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(170, t);
+      osc.frequency.linearRampToValueAtTime(90, t + 0.22);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.start(t);
+      osc.stop(t + 0.24);
+    }
+  } catch (_) {}
 }
 
 function toggleSom() {
   somAtivo = !somAtivo;
-  document.getElementById("btn-som").textContent = somAtivo ? "Som: ON" : "Som: OFF";
+  const btn = document.getElementById("btn-som");
+  if (btn) btn.textContent = somAtivo ? "Som: ON" : "Som: OFF";
 }
 
 // ====== CATÁLOGO DE PERSONAGENS (ÁRVORE DE 6 HABILIDADES POR HERÓI) ======
@@ -153,9 +157,11 @@ function instanciarHeroi(base) {
 }
 
 function getSkillsEquipadas(heroi) {
-  return heroi.equipadas
+  const lista = heroi.equipadas
     .map(idSkill => heroi.arvore.find(s => s.id === idSkill))
     .filter(Boolean);
+  if (lista.length > 0) return lista;
+  return heroi.arvore.slice(0, 2);
 }
 
 const INIMIGOS = [
@@ -177,7 +183,26 @@ let estado = {
 };
 
 const heroiAtual = () => estado.equipe[estado.idx];
-const log = (t) => document.getElementById("log").textContent = t;
+const log = (t) => {
+  const el = document.getElementById("log");
+  if (el) el.textContent = t;
+};
+
+// Render seguro com fallback caso o sprites.js não tenha carregado a função
+function renderSpriteSeguro(canvas, chave) {
+  if (!canvas) return;
+  if (typeof desenharNoCanvas === "function") {
+    try {
+      desenharNoCanvas(canvas, chave);
+      return;
+    } catch (_) {}
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = chave === "slime" ? "#00b4d8" : "#b57edc";
+  ctx.fillRect(36, 36, 56, 68);
+}
 
 function gerarInimigo() {
   const boss = estado.nivel % 3 === 0;
@@ -202,22 +227,27 @@ function travar(v) {
 
 function impacto(canvasId, tremer) {
   const el = document.getElementById(canvasId);
-  el.classList.remove("hit-flash");
-  void el.offsetWidth;
-  el.classList.add("hit-flash");
+  if (el) {
+    el.classList.remove("hit-flash");
+    void el.offsetWidth;
+    el.classList.add("hit-flash");
+  }
   if (tremer) {
     const box = document.getElementById("game-box");
-    box.classList.remove("shake");
-    void box.offsetWidth;
-    box.classList.add("shake");
+    if (box) {
+      box.classList.remove("shake");
+      void box.offsetWidth;
+      box.classList.add("shake");
+    }
   }
 }
 
-// Dado D20 vermelho do jogador
 function rolarDadoAnimado(val, total, cd, status, cb) {
   const svg = document.getElementById("dado-svg");
   const num = document.getElementById("dado-numero");
   const info = document.getElementById("dado-info");
+  if (!svg || !num || !info) return cb();
+
   svg.classList.remove("girando", "critico", "falha");
   void svg.offsetWidth;
   svg.classList.add("girando");
@@ -236,11 +266,12 @@ function rolarDadoAnimado(val, total, cd, status, cb) {
   }, 60);
 }
 
-// Dado D20 preto do inimigo
 function rolarDadoInimigoAnimado(val, cb) {
   const svg = document.getElementById("dado-inimigo-svg");
   const num = document.getElementById("dado-inimigo-numero");
   const info = document.getElementById("dado-info");
+  if (!svg || !num || !info) return cb();
+
   svg.classList.remove("girando", "critico", "falha");
   void svg.offsetWidth;
   svg.classList.add("girando");
@@ -489,7 +520,7 @@ function invocar(qtd) {
       <div class="c-nome">${novoHeroi.nome}</div>
       <div class="c-sub">${novoHeroi.classe}</div>`);
     box.appendChild(card);
-    desenharNoCanvas(cv, novoHeroi.id);
+    renderSpriteSeguro(cv, novoHeroi.id);
   }
 
   tocarSom(temSSR ? "critico" : "cura");
@@ -517,7 +548,7 @@ function abrirEquipe() {
       log(`${p.nome} (Nv.${p.nv} • ${p.classe}) entrou em campo!`);
     };
     lista.appendChild(card);
-    desenharNoCanvas(cv, p.id);
+    renderSpriteSeguro(cv, p.id);
   });
   document.getElementById("modal-equipe").classList.remove("oculto");
 }
@@ -525,40 +556,51 @@ function abrirEquipe() {
 function atualizarUI() {
   const h = heroiAtual();
   const ini = estado.inimigo;
+  if (!h || !ini) return;
+
   document.getElementById("ouro").textContent = estado.ouro;
   document.getElementById("nivel").textContent = estado.nivel;
   document.getElementById("qtd-herois").textContent = estado.equipe.length;
   document.getElementById("sp-badge").textContent = `${h.sp} SP`;
 
-  desenharNoCanvas(document.getElementById("canvas-heroi"), h.id);
+  renderSpriteSeguro(document.getElementById("canvas-heroi"), h.id);
   document.getElementById("heroi-nome").textContent = `${h.nome} • ${h.classe}`;
   document.getElementById("heroi-lvl-xp").textContent = `NV. ${h.nv} • XP ${h.xp}/${h.xpProx} • SP: ${h.sp}`;
   const hr = document.getElementById("heroi-rar");
   hr.textContent = h.rar;
   hr.className = `rar-tag rar-${h.rar}`;
   document.getElementById("heroi-hp-text").textContent = `${h.hp}/${h.hpMax}`;
-  document.getElementById("heroi-hp-fill").style.width = `${(h.hp / h.hpMax) * 100}%`;
+  document.getElementById("heroi-hp-fill").style.width = `${Math.max(0, Math.min(100, (h.hp / h.hpMax) * 100))}%`;
 
-  desenharNoCanvas(document.getElementById("canvas-inimigo"), ini.tipo);
+  renderSpriteSeguro(document.getElementById("canvas-inimigo"), ini.tipo);
   document.getElementById("inimigo-nome").textContent = ini.nome;
   document.getElementById("inimigo-hp-text").textContent = `${ini.hp}/${ini.hpMax}`;
-  document.getElementById("inimigo-hp-fill").style.width = `${(ini.hp / ini.hpMax) * 100}%`;
+  document.getElementById("inimigo-hp-fill").style.width = `${Math.max(0, Math.min(100, (ini.hp / ini.hpMax) * 100))}%`;
   const ti = document.getElementById("inimigo-tag");
   ti.textContent = ini.boss ? "CHEFE" : "INIMIGO";
   ti.className = ini.boss ? "rar-tag rar-SSR" : "rar-tag rar-R";
 
   const grid = document.getElementById("skills-grid");
-  grid.innerHTML = "";
-  const equipadas = getSkillsEquipadas(h);
-  equipadas.forEach((s, i) => {
-    const b = document.createElement("button");
-    b.className = "btn";
-    b.onclick = () => usarSkill(i);
-    const eff = s.tipo === "cura" ? `CURA ${s.cura}` : `DANO ${s.dmg}`;
-    b.innerHTML = `<div>${s.nome}<small>${eff} • Bônus D20 +${h.bonus}</small></div><span class="skill-badge">CD ${s.cd}</span>`;
-    grid.appendChild(b);
-  });
+  if (grid) {
+    grid.innerHTML = "";
+    const equipadas = getSkillsEquipadas(h);
+    equipadas.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.disabled = !estado.turno;
+      b.onclick = () => usarSkill(i);
+      const eff = s.tipo === "cura" ? `CURA ${s.cura}` : `DANO ${s.dmg}`;
+      b.innerHTML = `<div>${s.nome}<small>${eff} • Bônus D20 +${h.bonus}</small></div><span class="skill-badge">CD ${s.cd}</span>`;
+      grid.appendChild(b);
+    });
+  }
 }
 
-gerarInimigo();
-atualizarUI();
+window.addEventListener("DOMContentLoaded", () => {
+  gerarInimigo();
+  atualizarUI();
+});
+if (document.readyState !== "loading") {
+  gerarInimigo();
+  atualizarUI();
+}
